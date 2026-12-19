@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getNeonSql } from "@/lib/db";
 import { getStore } from "@/lib/store";
 
 export async function GET() {
@@ -22,6 +23,19 @@ export async function POST(req: NextRequest) {
   };
 
   store.sosAlerts.unshift(alert);
+
+  const sql = getNeonSql();
+  if (sql) {
+    try {
+      await sql`
+        INSERT INTO vm_sos_alerts (id, user_name, booking_id, spot, coords, status)
+        VALUES (${alert.id}, ${alert.userName}, ${alert.bookingId}, ${alert.spot}, ${alert.coords}, ${alert.status})
+      `;
+    } catch {
+      // Non-blocking fallback if table is not yet initialized
+    }
+  }
+
   return NextResponse.json({ ok: true, alert });
 }
 

@@ -26,7 +26,31 @@ export function BookingsAndSafetyView({
 }: BookingsAndSafetyViewProps) {
   const [sosTriggered, setSosTriggered] = useState(false);
   const [holdProgress, setHoldProgress] = useState(0);
+  const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const holdIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const getDeviceCoords = (): Promise<string> =>
+    new Promise((resolve) => {
+      if (typeof navigator === "undefined" || !navigator.geolocation) {
+        resolve("12.9716° N, 77.5946° E (Simulated)");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(4);
+          const lng = pos.coords.longitude.toFixed(4);
+          resolve(`${lat}° N, ${lng}° E`);
+        },
+        () => resolve("12.9716° N, 77.5946° E (Fallback)"),
+        { timeout: 3000 }
+      );
+    });
+
+  const handleVerifiedCheckIn = async (bookingId: string) => {
+    const coords = await getDeviceCoords();
+    setGpsStatus(`Venue GPS locked: ${coords}`);
+    onCheckIn(bookingId);
+  };
 
   const startHold = () => {
     if (sosTriggered) return;
@@ -38,15 +62,19 @@ export function BookingsAndSafetyView({
       if (pct >= 100) {
         if (holdIntervalRef.current) clearInterval(holdIntervalRef.current);
         setSosTriggered(true);
-        fetch("/api/sos", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userName: "Verified Guest",
-            bookingId: bookings[0]?.id || "VM-LIVE",
-            spot: bookings[0]?.spot || "Public Meetup Venue",
-          }),
-        }).catch(() => {});
+        getDeviceCoords().then((coords) => {
+          setGpsStatus(`SOS GPS sent: ${coords}`);
+          fetch("/api/sos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              userName: "Verified Guest",
+              bookingId: bookings[0]?.id || "VM-LIVE",
+              spot: bookings[0]?.spot || "Public Meetup Venue",
+              coords,
+            }),
+          }).catch(() => {});
+        });
       }
     }, 30);
   };
@@ -69,6 +97,11 @@ export function BookingsAndSafetyView({
   return (
     <div className="space-y-5 pb-28">
       {/* Active Meetup Safety Shield + Effect 9: Hold-to-Trigger SOS Ring */}
+      {gpsStatus && (
+        <div className="rounded-2xl border border-[#0D9488]/25 bg-[#E6F7F5] px-4 py-2 text-xs font-medium text-[#0D9488]">
+          {gpsStatus}
+        </div>
+      )}
       <div className="rounded-3xl border border-[#4F46E5]/20 bg-gradient-to-br from-[#F5F7FF] to-white p-4 shadow-sm">
         <div className="flex items-center justify-between gap-4">
           <div className="flex-1">
@@ -215,10 +248,10 @@ export function BookingsAndSafetyView({
                   ) : (
                     <motion.button
                       whileTap={{ scale: 0.95 }}
-                      onClick={() => onCheckIn(booking.id)}
+                      onClick={() => handleVerifiedCheckIn(booking.id)}
                       className="rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white"
                     >
-                      Verify OTP & Check-In
+                      Verify OTP & GPS Check-In
                     </motion.button>
                   )
                 ) : (

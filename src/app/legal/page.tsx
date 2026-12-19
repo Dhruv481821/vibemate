@@ -154,8 +154,25 @@ export default function LegalPage() {
               <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 <p><strong>Platform Name:</strong> VibeMate (India)</p>
                 <p><strong>Operating Regions:</strong> Bengaluru, Mumbai, Delhi NCR</p>
-                <p><strong>Support Email:</strong> support@vibemate.in</p>
-                <p><strong>Grievance / DPDP Officer:</strong> grievance@vibemate.in</p>
+                <p>
+                  <strong>Support Email:</strong>{" "}
+                  <a href="mailto:support@vibemate.in" className="font-semibold text-[#4F46E5] underline">
+                    support@vibemate.in
+                  </a>
+                </p>
+                <p>
+                  <strong>Grievance / DPDP Officer:</strong>{" "}
+                  <a href="mailto:grievance@vibemate.in" className="font-semibold text-[#4F46E5] underline">
+                    grievance@vibemate.in
+                  </a>
+                </p>
+                <p>
+                  <strong>24×7 Safety Helpline:</strong>{" "}
+                  <a href="tel:+918045681200" className="font-semibold text-[#0D9488] underline">
+                    +91 80 4568 1200
+                  </a>
+                </p>
+                <p><strong>Copyright:</strong> © 2026 VibeMate India</p>
               </div>
             </section>
           </div>

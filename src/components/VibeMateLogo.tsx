@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 
 interface VibeMateLogoProps {
@@ -15,7 +16,11 @@ export function VibeMateLogo({ size = "md", showTagline = false }: VibeMateLogoP
     size === "sm" ? "text-lg" : size === "lg" ? "text-2xl" : "text-xl";
 
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
+    <Link
+      href="/"
+      aria-label="VibeMate Home"
+      className="inline-flex items-center gap-2.5 select-none rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+    >
       {/* Custom Geometric Emblem: Interlocking V-shield + Indigo Spark */}
       <div
         className={`relative flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#4F46E5] via-[#4338CA] to-[#312E81] shadow-sm shadow-[#4F46E5]/25 ${iconDims}`}
@@ -63,6 +68,6 @@ export function VibeMateLogo({ size = "md", showTagline = false }: VibeMateLogoP
           </span>
         )}
       </div>
-    </div>
+    </Link>
   );
 }

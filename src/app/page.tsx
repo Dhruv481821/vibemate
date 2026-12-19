@@ -14,6 +14,9 @@ import {
   Search,
   UserCheck,
   X,
+  Menu,
+  Phone,
+  Mail,
 } from "lucide-react";
 import {
   BookingItem,
@@ -58,6 +61,7 @@ export default function VibeMateApp() {
   const [selectedCompanion, setSelectedCompanion] = useState<Companion | null>(null);
   const [bookingTarget, setBookingTarget] = useState<Companion | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ name: string; phone: string } | null>(null);
   const [bookings, setBookings] = useState<BookingItem[]>(INITIAL_BOOKINGS);
   const [chats, setChats] = useState<Record<string, ChatMessage[]>>(INITIAL_CHATS);
@@ -133,7 +137,7 @@ export default function VibeMateApp() {
 
   return (
     <LayoutGroup>
-      <div className="min-h-screen bg-[#F7F8FA]">
+      <div className="min-h-screen overflow-x-hidden bg-[#F7F8FA]">
         {/* Effect 6: Background Scale-Down when Booking Sheet is open */}
         <motion.div
           animate={{
@@ -198,8 +202,60 @@ export default function VibeMateApp() {
                     <Eye className="h-4 w-4" />
                   )}
                 </motion.button>
+
+                {/* Mobile Menu Button */}
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((m) => !m)}
+                  aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                  aria-expanded={mobileMenuOpen}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#0F172A]/10 bg-white text-[#0F172A]"
+                >
+                  {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                </button>
               </div>
             </div>
+
+            {/* Mobile Menu Dropdown */}
+            {mobileMenuOpen && (
+              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#0F172A]/8 pt-3 text-xs font-semibold">
+                <Link
+                  href="/become-companion"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl bg-white px-3 py-2 text-[#0F172A] shadow-2xs"
+                >
+                  Become Companion
+                </Link>
+                <Link
+                  href="/companion"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl bg-white px-3 py-2 text-[#0F172A] shadow-2xs"
+                >
+                  Companion Portal
+                </Link>
+                <Link
+                  href="/contact"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl bg-white px-3 py-2 text-[#0F172A] shadow-2xs"
+                >
+                  Contact Support
+                </Link>
+                <Link
+                  href="/legal"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl bg-white px-3 py-2 text-[#0F172A] shadow-2xs"
+                >
+                  Legal & Privacy
+                </Link>
+                <Link
+                  href="/admin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="col-span-2 rounded-xl bg-[#0F172A] px-3 py-2 text-center text-white"
+                >
+                  Admin & Live SOS Ops
+                </Link>
+              </div>
+            )}
           </header>
 
           {/* Main Content */}
@@ -245,8 +301,8 @@ export default function VibeMateApp() {
                   </div>
                 </div>
 
-                {/* Effect 5: Sliding Liquid Pill Indicator (Category Filter) */}
-                <div className="no-scrollbar flex gap-1.5 overflow-x-auto py-1">
+                {/* Effect 5: Sliding Liquid Pill Indicator (Category Filter, wraps cleanly on mobile) */}
+                <div className="flex flex-wrap gap-1.5 py-1">
                   {CATEGORIES.map((cat) => {
                     const active = selectedCategory === cat.id;
                     return (
@@ -306,17 +362,36 @@ export default function VibeMateApp() {
                 )}
 
                 {/* Transparent Demo & Legal Footer */}
-                <footer className="rounded-2xl border border-[#0F172A]/8 bg-white/80 p-4 text-center text-[11px] text-[#475569]">
+                <footer className="space-y-2.5 rounded-2xl border border-[#0F172A]/8 bg-white/90 p-4 text-center text-[11px] text-[#475569]">
                   <p>
                     <strong>Demo Preview Notice:</strong> Sample profiles & reviews are illustrative. Real companions require 18+ DigiLocker KYC.
                   </p>
-                  <div className="mt-2 flex flex-wrap justify-center gap-3 font-semibold text-[#4F46E5]">
+                  <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 font-semibold text-[#4F46E5]">
                     <Link href="/legal#privacy" className="hover:underline">Privacy Policy</Link>
                     <Link href="/legal#terms" className="hover:underline">Terms</Link>
                     <Link href="/legal#cookies" className="hover:underline">Cookies</Link>
                     <Link href="/contact" className="hover:underline">Contact Us</Link>
                     <Link href="/legal#business" className="hover:underline">Grievance</Link>
                   </div>
+                  <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[#0F172A]">
+                    <a
+                      href="tel:+918045681200"
+                      className="inline-flex items-center gap-1 font-medium hover:text-[#4F46E5]"
+                    >
+                      <Phone className="h-3 w-3 text-[#0D9488]" />
+                      +91 80 4568 1200
+                    </a>
+                    <a
+                      href="mailto:support@vibemate.in"
+                      className="inline-flex items-center gap-1 font-medium hover:text-[#4F46E5]"
+                    >
+                      <Mail className="h-3 w-3 text-[#4F46E5]" />
+                      support@vibemate.in
+                    </a>
+                  </div>
+                  <p className="text-[10px] text-[#475569]">
+                    © 2026 VibeMate India. All rights reserved.
+                  </p>
                 </footer>
               </div>
             )}

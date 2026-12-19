@@ -118,7 +118,7 @@ export function CompanionCard({
               type="button"
               aria-label="Previous photo"
               onClick={prevPhoto}
-              className="absolute left-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100"
+              className="absolute left-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white opacity-85 backdrop-blur-md transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -126,7 +126,7 @@ export function CompanionCard({
               type="button"
               aria-label="Next photo"
               onClick={nextPhoto}
-              className="absolute right-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100"
+              className="absolute right-2 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white opacity-85 backdrop-blur-md transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

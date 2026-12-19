@@ -34,6 +34,7 @@ export function BookingsAndSafetyView({
   const [reviewingId, setReviewingId] = useState<string | null>(null);
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
+  const [reviewError, setReviewError] = useState("");
   const [reviewedIds, setReviewedIds] = useState<Record<string, boolean>>({});
   const holdIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -76,7 +77,11 @@ export function BookingsAndSafetyView({
   };
 
   const handleSubmitReview = async (booking: BookingItem) => {
-    if (!reviewComment.trim()) return;
+    if (!reviewComment.trim()) {
+      setReviewError("Please write a short comment before submitting your review.");
+      return;
+    }
+    setReviewError("");
     await fetch("/api/reviews", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -355,10 +360,16 @@ export function BookingsAndSafetyView({
                   <input
                     type="text"
                     value={reviewComment}
-                    onChange={(e) => setReviewComment(e.target.value)}
+                    onChange={(e) => {
+                      setReviewComment(e.target.value);
+                      if (reviewError) setReviewError("");
+                    }}
                     placeholder="Share respectful, honest feedback..."
                     className="w-full rounded-xl border border-[#0F172A]/10 bg-white px-3 py-2 text-xs outline-none"
                   />
+                  {reviewError && (
+                    <p className="text-[11px] font-medium text-red-600">{reviewError}</p>
+                  )}
                   <button
                     type="button"
                     onClick={() => handleSubmitReview(booking)}

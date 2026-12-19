@@ -43,7 +43,7 @@ export function BookingSheet({
   const safetyFee = vibePassActive ? 0 : Math.round(companionFee * 0.1);
   const totalAmount = companionFee + safetyFee;
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!pledgeAccepted || isConfirmed) return;
     setIsConfirmed(true);
 
@@ -59,7 +59,7 @@ export function BookingSheet({
       // ignore confetti errors in non-DOM test environments
     }
 
-    const newBooking: BookingItem = {
+    let createdBooking: BookingItem = {
       id: `VM-${Math.floor(1000 + Math.random() * 9000)}`,
       companionId: companion.id,
       companionName: companion.name,
@@ -75,9 +75,31 @@ export function BookingSheet({
       checkedIn: false,
     };
 
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          companionId: companion.id,
+          hours,
+          spot: selectedSpot,
+          dateLabel: selectedDate,
+          timeSlot: `${selectedTime} (${hours}h)`,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.booking) {
+          createdBooking = { ...data.booking, totalAmount };
+        }
+      }
+    } catch {
+      // Fallback to local booking object if offline
+    }
+
     setTimeout(() => {
-      onConfirm(newBooking);
-    }, 1400);
+      onConfirm(createdBooking);
+    }, 1200);
   };
 
   return (

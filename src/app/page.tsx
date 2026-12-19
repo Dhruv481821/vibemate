@@ -11,6 +11,7 @@ import {
   EyeOff,
   MapPin,
   Search,
+  UserCheck,
 } from "lucide-react";
 import {
   BookingItem,
@@ -31,6 +32,7 @@ import { BookingSheet } from "@/components/BookingSheet";
 import { BookingsAndSafetyView } from "@/components/BookingsAndSafetyView";
 import { MaskedChatView } from "@/components/MaskedChatView";
 import { SafetyProfileView } from "@/components/SafetyProfileView";
+import { AuthKycModal } from "@/components/AuthKycModal";
 
 type TabId = "explore" | "bookings" | "chat" | "safety";
 
@@ -52,6 +54,8 @@ export default function VibeMateApp() {
 
   const [selectedCompanion, setSelectedCompanion] = useState<Companion | null>(null);
   const [bookingTarget, setBookingTarget] = useState<Companion | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [currentUser, setCurrentUser] = useState<{ name: string; phone: string } | null>(null);
   const [bookings, setBookings] = useState<BookingItem[]>(INITIAL_BOOKINGS);
   const [chats, setChats] = useState<Record<string, ChatMessage[]>>(INITIAL_CHATS);
 
@@ -156,6 +160,17 @@ export default function VibeMateApp() {
                     ))}
                   </select>
                 </div>
+
+                {/* Auth / 18+ KYC Button */}
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.94 }}
+                  onClick={() => setShowAuthModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#0F172A]/10 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs"
+                >
+                  <UserCheck className="h-3.5 w-3.5 text-[#0D9488]" />
+                  <span>{currentUser ? currentUser.name.split(" ")[0] : "18+ Sign In"}</span>
+                </motion.button>
 
                 {/* Effect 8: Discreet Privacy Blur Toggle */}
                 <motion.button
@@ -354,6 +369,15 @@ export default function VibeMateApp() {
               companion={bookingTarget}
               onClose={() => setBookingTarget(null)}
               onConfirm={handleConfirmBooking}
+            />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {showAuthModal && (
+            <AuthKycModal
+              onClose={() => setShowAuthModal(false)}
+              onSuccess={(u) => setCurrentUser({ name: u.name, phone: u.phone })}
             />
           )}
         </AnimatePresence>

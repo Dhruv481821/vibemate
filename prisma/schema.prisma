@@ -1,0 +1,132 @@
+// VibeMate Production PostgreSQL Schema (Prisma)
+// Connect DATABASE_URL in .env / Vercel Environment Variables and run `npx prisma db push`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  GUEST
+  COMPANION
+  ADMIN
+}
+
+enum KycStatus {
+  PENDING
+  UNDER_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+enum BookingStatus {
+  PENDING_ACCEPTANCE
+  CONFIRMED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+model User {
+  id            String     @id @default(cuid())
+  phone         String     @unique
+  name          String
+  dob           DateTime
+  role          UserRole   @default(GUEST)
+  kycStatus     KycStatus  @default(PENDING)
+  strikes       Int        @default(0)
+  isBanned      Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  companion     CompanionProfile?
+  kyc           KycVerification?
+  guestBookings Booking[]  @relation("GuestBookings")
+  sosAlerts     SosAlert[]
+}
+
+model CompanionProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id])
+  city             String
+  area             String
+  headline         String
+  bio              String
+  hourlyRate       Int
+  languages        String[]
+  interests        String[]
+  publicSpots      String[]
+  billRule         String   @default("Split / Dutch")
+  availableNow     Boolean  @default(true)
+  superVerified    Boolean  @default(false)
+  reliabilityScore Int      @default(100)
+  rating           Float    @default(5.0)
+  reviewCount      Int      @default(0)
+  bookings         Booking[]
+}
+
+model KycVerification {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id])
+  idType      String    // AADHAAR | PAN | DIGILOCKER
+  idLastFour  String
+  selfieUrl   String
+  status      KycStatus @default(UNDER_REVIEW)
+  reviewNote  String?
+  reviewedAt  DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  code            String        @unique
+  guestId         String
+  guest           User          @relation("GuestBookings", fields: [guestId], references: [id])
+  companionId     String
+  companion       CompanionProfile @relation(fields: [companionId], references: [id])
+  spot            String
+  dateLabel       String
+  timeSlot        String
+  hours           Int
+  companionFee    Int
+  platformFee     Int
+  totalAmount     Int
+  escrowReleased  Boolean       @default(false)
+  otpCode         String
+  checkedInAt     DateTime?
+  completedAt     DateTime?
+  status          BookingStatus @default(PENDING_ACCEPTANCE)
+  createdAt       DateTime      @default(now())
+  messages        ChatMessage[]
+  sosAlerts       SosAlert[]
+}
+
+model ChatMessage {
+  id         String   @id @default(cuid())
+  bookingId  String
+  booking    Booking  @relation(fields: [bookingId], references: [id])
+  senderId   String
+  body       String   // Server-side masked before persistence
+  wasMasked  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model SosAlert {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  bookingId  String?
+  booking    Booking?  @relation(fields: [bookingId], references: [id])
+  latitude   Float?
+  longitude  Float?
+  status     String    @default("ACTIVE") // ACTIVE | RESOLVED
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+}

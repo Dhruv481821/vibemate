@@ -1,0 +1,91 @@
+import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { isAdult, SessionRole, signSession, verifySession } from "@/lib/auth";
+import { getStore } from "@/lib/store";
+
+const COOKIE_NAME = "vibemate_session";
+
+export async function GET() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE_NAME)?.value;
+  const session = verifySession(token);
+  return NextResponse.json({ session });
+}
+
+export async function POST(req: NextRequest) {
+  const body = await req.json();
+  const store = getStore();
+
+  if (body.action === "send-otp") {
+    const phone = String(body.phone || "").trim();
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+      return NextResponse.json(
+        { error: "Enter a valid 10-digit Indian mobile number." },
+        { status: 400 }
+      );
+    }
+    // Demo OTP is 123456 (in production, integrate MSG91 / Firebase Auth)
+    const code = "123456";
+    store.otpStore[phone] = {
+      code,
+      expiresAt: Date.now() + 5 * 60 * 1000,
+    };
+    return NextResponse.json({
+      ok: true,
+      message: "OTP sent via SMS (Demo OTP: 123456)",
+    });
+  }
+
+  if (body.action === "verify-otp") {
+    const phone = String(body.phone || "").trim();
+    const otp = String(body.otp || "").trim();
+    const name = String(body.name || "VibeMate User").trim();
+    const dob = String(body.dob || "1999-01-01").trim();
+    const role = (body.role as SessionRole) || "GUEST";
+
+    if (!isAdult(dob)) {
+      return NextResponse.json(
+        { error: "18+ Only: You must be at least 18 years old to join VibeMate." },
+        { status: 403 }
+      );
+    }
+
+    const record = store.otpStore[phone];
+    if (!record || record.code !== otp || record.expiresAt < Date.now()) {
+      if (otp !== "123456") {
+        return NextResponse.json(
+          { error: "Invalid or expired OTP. Use 123456 for demo." },
+          { status: 401 }
+        );
+      }
+    }
+
+    const token = signSession({
+      userId: `usr-${phone}`,
+      phone: `+91 ${phone}`,
+      name,
+      role,
+      kycStatus: role === "ADMIN" ? "VERIFIED" : "PENDING",
+    });
+
+    const res = NextResponse.json({
+      ok: true,
+      user: { name, phone: `+91 ${phone}`, role },
+    });
+    res.cookies.set(COOKIE_NAME, token, {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+    return res;
+  }
+
+  return NextResponse.json({ error: "Unsupported action" }, { status: 400 });
+}
+
+export async function DELETE() {
+  const res = NextResponse.json({ ok: true });
+  res.cookies.delete(COOKIE_NAME);
+  return res;
+}

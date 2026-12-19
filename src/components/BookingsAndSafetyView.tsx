@@ -38,6 +38,15 @@ export function BookingsAndSafetyView({
       if (pct >= 100) {
         if (holdIntervalRef.current) clearInterval(holdIntervalRef.current);
         setSosTriggered(true);
+        fetch("/api/sos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userName: "Verified Guest",
+            bookingId: bookings[0]?.id || "VM-LIVE",
+            spot: bookings[0]?.spot || "Public Meetup Venue",
+          }),
+        }).catch(() => {});
       }
     }, 30);
   };

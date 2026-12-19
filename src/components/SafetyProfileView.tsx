@@ -1,12 +1,17 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   ShieldCheck,
   EyeOff,
   BellOff,
   FileText,
   UserCheck,
+  Sparkles,
+  Scale,
+  LayoutDashboard,
+  ChevronRight,
 } from "lucide-react";
 import { PLATFORM_RULES } from "@/data/companions";
 
@@ -109,6 +114,40 @@ export function SafetyProfileView({
             />
           </button>
         </div>
+      </div>
+
+      {/* Quick Platform Portals */}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <Link
+          href="/become-companion"
+          className="flex items-center justify-between rounded-2xl border border-[#0F172A]/8 bg-white p-3.5 transition hover:border-[#4F46E5]/30"
+        >
+          <div className="flex items-center gap-2.5">
+            <Sparkles className="h-4 w-4 text-[#4F46E5]" />
+            <span className="text-xs font-semibold text-[#0F172A]">Become Companion</span>
+          </div>
+          <ChevronRight className="h-4 w-4 text-[#64748B]" />
+        </Link>
+        <Link
+          href="/admin"
+          className="flex items-center justify-between rounded-2xl border border-[#0F172A]/8 bg-white p-3.5 transition hover:border-[#4F46E5]/30"
+        >
+          <div className="flex items-center gap-2.5">
+            <LayoutDashboard className="h-4 w-4 text-[#0D9488]" />
+            <span className="text-xs font-semibold text-[#0F172A]">Admin & SOS Ops</span>
+          </div>
+          <ChevronRight className="h-4 w-4 text-[#64748B]" />
+        </Link>
+        <Link
+          href="/legal"
+          className="flex items-center justify-between rounded-2xl border border-[#0F172A]/8 bg-white p-3.5 transition hover:border-[#4F46E5]/30"
+        >
+          <div className="flex items-center gap-2.5">
+            <Scale className="h-4 w-4 text-[#4F46E5]" />
+            <span className="text-xs font-semibold text-[#0F172A]">Legal & DPDP</span>
+          </div>
+          <ChevronRight className="h-4 w-4 text-[#64748B]" />
+        </Link>
       </div>
 
       {/* Decided 7 Platform Rules */}

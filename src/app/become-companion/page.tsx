@@ -150,7 +150,7 @@ export default function BecomeCompanionPage() {
                     className="mt-0.5 h-4 w-4 accent-[#0D9488]"
                   />
                   <span>
-                    I confirm I am 18+, consent to DigiLocker KYC processing, and agree to the{" "}
+                    I confirm I am 18+, will upload only original uncopyrighted photos of myself, consent to DigiLocker KYC processing, and agree to the{" "}
                     <Link href="/legal#terms" className="font-semibold text-[#4F46E5] underline">
                       Contractor Terms
                     </Link>{" "}

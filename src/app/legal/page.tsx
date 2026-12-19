@@ -117,11 +117,39 @@ export default function LegalPage() {
               </p>
             </section>
 
-            {/* 6. Business Details & Grievance Officer */}
+            {/* 6. Copyrighted Images & IP Policy */}
+            <section id="copyright" className="rounded-2xl bg-[#F7F8FA] p-4">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                <Lock className="h-4 w-4 text-[#4F46E5]" />
+                6. Copyrighted Images & Intellectual Property
+              </h2>
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                <li><strong>Demo Media:</strong> Sample avatars shown in preview mode are sourced under the royalty-free Unsplash License strictly for UI demonstration.</li>
+                <li><strong>User/Companion Uploads:</strong> Companions must only upload original photographs of themselves to which they hold full copyright. Uploading copyrighted stock photos, celebrity images, or another person’s photos is strictly prohibited and leads to immediate removal and account ban.</li>
+                <li><strong>Takedown Requests:</strong> Copyright owners may report unauthorized media to <strong>grievance@vibemate.in</strong> for removal within 24 hours.</li>
+              </ul>
+            </section>
+
+            {/* 7. Applicable Local Laws & Jurisdiction */}
+            <section id="local-laws" className="rounded-2xl bg-[#F7F8FA] p-4">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                <Scale className="h-4 w-4 text-[#0D9488]" />
+                7. Applicable Local Laws & Jurisdiction (India)
+              </h2>
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                <li><strong>IT Act, 2000 & IT Rules, 2021:</strong> Operated as a compliant intermediary with mandatory KYC, masked chat moderation, and a designated Grievance Officer.</li>
+                <li><strong>DPDP Act, 2023:</strong> Explicit consent for age/KYC data, purpose limitation, and right to erasure.</li>
+                <li><strong>Anti-Solicitation & Safety (BNS / ITPA):</strong> Zero tolerance for escorting, sexual solicitation, coercion, or illegal acts; verified public-venue meetups only.</li>
+                <li><strong>Tax & Consumer Laws:</strong> Transparent pricing under Consumer Protection Act, 2019; companion payouts subject to applicable GST/TDS under Indian tax laws.</li>
+                <li><strong>Jurisdiction:</strong> Governed by the laws of India, subject to the exclusive jurisdiction of competent courts in Bengaluru / Delhi / Mumbai.</li>
+              </ul>
+            </section>
+
+            {/* 8. Business Details & Grievance Officer */}
             <section id="business" className="rounded-2xl border border-[#0F172A]/10 bg-[#EEF2FF]/50 p-4">
               <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
                 <Building2 className="h-4 w-4 text-[#4F46E5]" />
-                6. Business Details & Grievance Officer
+                8. Business Details & Grievance Officer
               </h2>
               <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 <p><strong>Platform Name:</strong> VibeMate (India)</p>

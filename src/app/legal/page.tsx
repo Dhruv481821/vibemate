@@ -2,17 +2,27 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck, Scale, Lock, FileCheck2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ShieldCheck,
+  Scale,
+  Lock,
+  FileCheck2,
+  Cookie,
+  Database,
+  Globe,
+  Building2,
+} from "lucide-react";
 import { VibeMateLogo } from "@/components/VibeMateLogo";
 
 export default function LegalPage() {
   return (
     <div className="min-h-screen bg-[#F7F8FA] px-4 py-6">
-      <div className="mx-auto max-w-2xl space-y-5">
+      <div className="mx-auto max-w-3xl space-y-5">
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#0F172A]/10 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F172A]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#0F172A]/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to App
@@ -20,46 +30,105 @@ export default function LegalPage() {
           <VibeMateLogo size="sm" />
         </div>
 
-        <div className="rounded-3xl border border-[#0F172A]/8 bg-white p-6 shadow-xs space-y-5">
+        <div className="space-y-5 rounded-3xl border border-[#0F172A]/10 bg-white p-6 shadow-xs">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2FF] px-3 py-1 text-[11px] font-semibold text-[#4F46E5]">
               <Scale className="h-3.5 w-3.5" />
-              India Compliance & DPDP Act Framework
+              DPDP Act (India) & Platform Compliance
             </span>
             <h1 className="mt-3 text-2xl font-bold text-[#0F172A]">
-              Legal, Safety & Escrow Terms
+              Legal, Privacy, Cookies & Business Disclosures
             </h1>
+            <p className="mt-1 text-xs text-[#475569]">
+              Last updated: December 2026 • Applicable to all guests, companions, and visitors.
+            </p>
           </div>
 
           <div className="space-y-4 text-xs leading-relaxed text-[#334155]">
-            <section className="rounded-2xl bg-[#F7F8FA] p-4">
+            {/* 1. Privacy Policy & What Data We Collect */}
+            <section id="privacy" className="rounded-2xl bg-[#F7F8FA] p-4">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                <Database className="h-4 w-4 text-[#4F46E5]" />
+                1. Privacy Policy & What User Data We Collect
+              </h2>
+              <p className="mt-1.5">
+                Under India’s Digital Personal Data Protection (DPDP) Act, we collect only the minimum data required to operate a safe, verified platonic meetup platform:
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                <li><strong>Account & Age Data:</strong> Name, mobile number (+91), and Date of Birth (strictly to verify 18+ eligibility).</li>
+                <li><strong>KYC Verification Data:</strong> ID type (DigiLocker/Aadhaar/PAN), masked last 4 digits, and live selfie verification status. Full Aadhaar numbers are never stored in plaintext.</li>
+                <li><strong>Meetup & Safety Data:</strong> Selected public venue, booking timestamps, OTP check-in status, and GPS coordinates only when you explicitly tap Check-In or trigger SOS.</li>
+                <li><strong>In-App Chat Logs:</strong> Messages are filtered server-side to mask phone numbers and external handles before storage.</li>
+                <li><strong>Your Rights:</strong> You may request data export or account deletion anytime via our Grievance Officer below.</li>
+              </ul>
+            </section>
+
+            {/* 2. Terms and Conditions */}
+            <section id="terms" className="rounded-2xl bg-[#F7F8FA] p-4">
               <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
                 <ShieldCheck className="h-4 w-4 text-[#0D9488]" />
-                1. Terms of Service — Strict Platonic Positioning
+                2. Terms & Conditions (Strict Platonic Policy)
+              </h2>
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                <li><strong>100% Platonic & Public Venues Only:</strong> VibeMate is strictly for social companionship (coffee, cinema, malls, events, city walks). Escorting, sexual solicitation, or private-room meetups are strictly banned.</li>
+                <li><strong>Escrow & 80/20 Split:</strong> Booking funds are held in escrow until OTP Check-In and Check-Out complete. Companions receive 80% of the companion fee (subject to applicable TDS/GST).</li>
+                <li><strong>Cancellation Policy:</strong> 24h+ before meetup = 100% refund; 6–24h = 50% refund; &lt;6h or no-show = 0% refund.</li>
+                <li><strong>Zero-Tolerance & 3-Strike Rule:</strong> Harassment, fake IDs, or off-platform payment/contact sharing result in immediate permanent ban.</li>
+              </ul>
+            </section>
+
+            {/* 3. Cookies Policy */}
+            <section id="cookies" className="rounded-2xl bg-[#F7F8FA] p-4">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                <Cookie className="h-4 w-4 text-[#4F46E5]" />
+                3. Cookies Policy
+              </h2>
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                <li><strong>Essential Cookies (`vibemate_session`):</strong> HttpOnly, HMAC-signed session cookie required strictly for login, 18+ verification, and Admin security. Cannot be disabled.</li>
+                <li><strong>Preference Storage (`vibemate_cookie_consent`):</strong> Remembers your cookie consent choice locally in your browser.</li>
+                <li><strong>No Third-Party Ad Trackers:</strong> VibeMate does not use advertising pixels or cross-site tracking cookies.</li>
+              </ul>
+            </section>
+
+            {/* 4. Third-Party Embeds & Subprocessors */}
+            <section id="third-party" className="rounded-2xl bg-[#F7F8FA] p-4">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                <Globe className="h-4 w-4 text-[#4F46E5]" />
+                4. Third-Party Services & Embeds
               </h2>
               <p className="mt-1.5">
-                VibeMate is a strictly platonic social companionship marketplace for public meetups (cafes, cinemas, malls, cultural events, and city walks). Escorting, sexual solicitation, or private-room bookings are strictly prohibited and result in immediate permanent termination and legal reporting where applicable.
+                To deliver core functionality, VibeMate connects with the following vetted infrastructure providers (only when activated):
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                <li><strong>Hosting & Database:</strong> Vercel (application hosting) and Neon Serverless PostgreSQL (encrypted database).</li>
+                <li><strong>Media Preview:</strong> Unsplash CDN (used strictly for sample/demo companion avatars in preview mode).</li>
+                <li><strong>Production Integrations (Opt-In):</strong> MSG91 (SMS OTP), Cashfree/Setu (DigiLocker KYC), Razorpay Route (UPI Escrow), and Pusher (real-time chat).</li>
+              </ul>
+            </section>
+
+            {/* 5. Reviews Integrity & Demo Transparency */}
+            <section id="reviews-policy" className="rounded-2xl bg-[#F7F8FA] p-4">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                <FileCheck2 className="h-4 w-4 text-[#0D9488]" />
+                5. Authentic Reviews & Demo Data Disclosure
+              </h2>
+              <p className="mt-1.5">
+                In production, only guests who have completed an OTP-verified meetup can submit a rating/review. Fake, paid, or incentivized reviews are strictly prohibited. <strong>Note:</strong> Companion profiles and reviews currently visible on this preview site are illustrative sample data for product demonstration.
               </p>
             </section>
 
-            <section className="rounded-2xl bg-[#F7F8FA] p-4">
+            {/* 6. Business Details & Grievance Officer */}
+            <section id="business" className="rounded-2xl border border-[#0F172A]/10 bg-[#EEF2FF]/50 p-4">
               <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-                <Lock className="h-4 w-4 text-[#4F46E5]" />
-                2. Data Privacy (DPDP Act, India)
+                <Building2 className="h-4 w-4 text-[#4F46E5]" />
+                6. Business Details & Grievance Officer
               </h2>
-              <p className="mt-1.5">
-                Government ID numbers and live selfie verification artifacts are encrypted in transit and at rest. Only masked verification status and the last 4 digits are retained for auditability. Phone numbers and external handles are masked in-app.
-              </p>
-            </section>
-
-            <section className="rounded-2xl bg-[#F7F8FA] p-4">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-                <FileCheck2 className="h-4 w-4 text-[#4F46E5]" />
-                3. Companion Contractor & 80/20 Escrow Policy
-              </h2>
-              <p className="mt-1.5">
-                Companions operate as independent contractors. VibeMate holds booking funds in escrow until OTP Check-In and Check-Out complete with no active dispute for 24 hours, then releases 80% of the companion fee (minus applicable TDS/GST) to the verified UPI/Bank account.
-              </p>
+              <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                <p><strong>Platform Name:</strong> VibeMate (India)</p>
+                <p><strong>Operating Regions:</strong> Bengaluru, Mumbai, Delhi NCR</p>
+                <p><strong>Support Email:</strong> support@vibemate.in</p>
+                <p><strong>Grievance / DPDP Officer:</strong> grievance@vibemate.in</p>
+              </div>
             </section>
           </div>
         </div>

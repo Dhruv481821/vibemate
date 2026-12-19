@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
   Compass,
@@ -12,6 +13,7 @@ import {
   MapPin,
   Search,
   UserCheck,
+  X,
 } from "lucide-react";
 import {
   BookingItem,
@@ -220,15 +222,26 @@ export default function VibeMateApp() {
                   </p>
 
                   {/* Search Input */}
-                  <div className="mt-3 flex items-center gap-2 rounded-2xl border border-[#0F172A]/10 bg-white px-3.5 py-2.5 shadow-2xs">
-                    <Search className="h-4 w-4 text-[#64748B]" />
+                  <div className="mt-3 flex items-center gap-2 rounded-2xl border border-[#0F172A]/15 bg-white px-3.5 py-2.5 shadow-2xs focus-within:ring-2 focus-within:ring-[#4F46E5]">
+                    <Search className="h-4 w-4 text-[#475569]" />
                     <input
                       type="text"
+                      aria-label="Search companions by interest, area, or name"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search by interest, area, or name (e.g. Coffee, Bandra)..."
-                      className="w-full bg-transparent text-xs text-[#0F172A] outline-none placeholder:text-[#64748B]"
+                      className="w-full bg-transparent text-xs text-[#0F172A] outline-none placeholder:text-[#475569]"
                     />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        aria-label="Clear search"
+                        className="rounded-full p-1 text-[#475569] hover:bg-[#EEF1F6]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -291,6 +304,19 @@ export default function VibeMateApp() {
                     </p>
                   </div>
                 )}
+
+                {/* Transparent Demo & Legal Footer */}
+                <footer className="rounded-2xl border border-[#0F172A]/8 bg-white/80 p-4 text-center text-[11px] text-[#475569]">
+                  <p>
+                    <strong>Demo Preview Notice:</strong> Sample profiles & reviews are illustrative. Real companions require 18+ DigiLocker KYC.
+                  </p>
+                  <div className="mt-2 flex flex-wrap justify-center gap-3 font-semibold text-[#4F46E5]">
+                    <Link href="/legal#privacy" className="hover:underline">Privacy Policy</Link>
+                    <Link href="/legal#terms" className="hover:underline">Terms</Link>
+                    <Link href="/legal#cookies" className="hover:underline">Cookies</Link>
+                    <Link href="/legal#business" className="hover:underline">Contact & Grievance</Link>
+                  </div>
+                </footer>
               </div>
             )}
 

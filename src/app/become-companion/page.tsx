@@ -11,6 +11,7 @@ export default function BecomeCompanionPage() {
   const [area, setArea] = useState("");
   const [hourlyRate, setHourlyRate] = useState("899");
   const [idLastFour, setIdLastFour] = useState("");
+  const [consentChecked, setConsentChecked] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -140,19 +141,49 @@ export default function BecomeCompanionPage() {
                   />
                 </div>
 
-                <div className="flex items-start gap-2 rounded-2xl bg-[#E6F7F5] p-3 text-xs text-[#0F172A]">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0D9488]" />
+                <label className="flex cursor-pointer items-start gap-2 rounded-2xl bg-[#E6F7F5] p-3 text-xs text-[#0F172A]">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={consentChecked}
+                    onChange={(e) => setConsentChecked(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-[#0D9488]"
+                  />
                   <span>
-                    I confirm I am 18+, agree to the Independent Contractor Terms, and will strictly conduct platonic meetups in public places only.
+                    I confirm I am 18+, consent to DigiLocker KYC processing, and agree to the{" "}
+                    <Link href="/legal#terms" className="font-semibold text-[#4F46E5] underline">
+                      Contractor Terms
+                    </Link>{" "}
+                    &{" "}
+                    <Link href="/legal#privacy" className="font-semibold text-[#4F46E5] underline">
+                      Privacy Policy
+                    </Link>
+                    .
                   </span>
-                </div>
+                </label>
 
-                <button
-                  type="submit"
-                  className="w-full rounded-2xl bg-[#4F46E5] py-3.5 text-xs font-semibold text-white shadow-md shadow-[#4F46E5]/25"
-                >
-                  Submit Application & KYC
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setName("");
+                      setArea("");
+                      setHourlyRate("899");
+                      setIdLastFour("");
+                      setConsentChecked(false);
+                    }}
+                    className="rounded-2xl border border-[#0F172A]/15 bg-white px-4 py-3.5 text-xs font-semibold text-[#0F172A]"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!consentChecked}
+                    className="flex-1 rounded-2xl bg-[#4F46E5] py-3.5 text-xs font-semibold text-white shadow-md shadow-[#4F46E5]/25 disabled:opacity-50"
+                  >
+                    Submit Application & KYC
+                  </button>
+                </div>
               </form>
             </>
           )}

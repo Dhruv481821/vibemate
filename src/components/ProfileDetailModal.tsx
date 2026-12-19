@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   X,
@@ -30,6 +30,14 @@ export function ProfileDetailModal({
   onBook,
 }: ProfileDetailModalProps) {
   const [activePhoto, setActivePhoto] = useState(0);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   return (
     <motion.div
@@ -84,7 +92,7 @@ export function ProfileDetailModal({
                   >
                     <img
                       src={photo}
-                      alt=""
+                      alt={`${companion.name} gallery photo ${idx + 1}`}
                       className={`h-full w-full object-cover ${
                         privacyMode ? "blur-md" : ""
                       }`}

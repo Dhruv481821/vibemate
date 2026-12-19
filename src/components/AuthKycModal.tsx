@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { X, ShieldCheck, Smartphone, KeyRound, Camera } from "lucide-react";
 
@@ -18,8 +19,17 @@ export function AuthKycModal({ onClose, onSuccess }: AuthKycModalProps) {
   const [idType, setIdType] = useState<"DIGILOCKER" | "AADHAAR" | "PAN">("DIGILOCKER");
   const [idLastFour, setIdLastFour] = useState("4821");
   const [selfieChecked, setSelfieChecked] = useState(true);
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   const sendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -163,24 +173,58 @@ export function AuthKycModal({ onClose, onSuccess }: AuthKycModalProps) {
               </div>
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#0F172A]">
+              <label htmlFor="auth-dob" className="text-xs font-semibold text-[#0F172A]">
                 Date of Birth (18+ Mandatory)
               </label>
               <input
+                id="auth-dob"
                 type="date"
                 required
                 value={dob}
                 onChange={(e) => setDob(e.target.value)}
-                className="mt-1 w-full rounded-2xl border border-[#0F172A]/10 bg-white px-3.5 py-2.5 text-xs outline-none focus:border-[#4F46E5]"
+                className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 bg-white px-3.5 py-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
               />
             </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="mt-2 w-full rounded-2xl bg-[#4F46E5] py-3 text-xs font-semibold text-white shadow-md shadow-[#4F46E5]/25"
-            >
-              {loading ? "Sending OTP..." : "Send OTP"}
-            </button>
+            <label className="flex cursor-pointer items-start gap-2 rounded-2xl bg-[#EEF2FF]/70 p-2.5 text-[11px] text-[#334155]">
+              <input
+                type="checkbox"
+                required
+                checked={consentAccepted}
+                onChange={(e) => setConsentAccepted(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[#4F46E5]"
+              />
+              <span>
+                I consent to data collection for 18+ KYC & agree to the{" "}
+                <Link href="/legal#terms" className="font-semibold text-[#4F46E5] underline">
+                  Terms
+                </Link>{" "}
+                &{" "}
+                <Link href="/legal#privacy" className="font-semibold text-[#4F46E5] underline">
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setName("");
+                  setPhone("");
+                  setError("");
+                }}
+                className="rounded-2xl border border-[#0F172A]/15 bg-white px-4 py-3 text-xs font-semibold text-[#0F172A]"
+              >
+                Clear
+              </button>
+              <button
+                type="submit"
+                disabled={loading || !consentAccepted}
+                className="flex-1 rounded-2xl bg-[#4F46E5] py-3 text-xs font-semibold text-white shadow-md shadow-[#4F46E5]/25 disabled:opacity-50"
+              >
+                {loading ? "Sending OTP..." : "Send OTP"}
+              </button>
+            </div>
           </form>
         )}
 

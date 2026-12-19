@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import {
@@ -38,6 +39,14 @@ export function BookingSheet({
   const [selectedSpot, setSelectedSpot] = useState(companion.publicSpots[0]);
   const [pledgeAccepted, setPledgeAccepted] = useState(true);
   const [isConfirmed, setIsConfirmed] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   const companionFee = companion.hourlyRate * hours;
   const safetyFee = vibePassActive ? 0 : Math.round(companionFee * 0.1);
@@ -306,7 +315,10 @@ export function BookingSheet({
                   className="mt-0.5 h-4 w-4 accent-[#4F46E5]"
                 />
                 <span>
-                  I agree to VibeMate’s <strong>100% Platonic & Public Places Only</strong>{" "}
+                  I agree to VibeMate’s{" "}
+                  <Link href="/legal#terms" className="font-semibold text-[#4F46E5] underline">
+                    100% Platonic & Public Places Only
+                  </Link>{" "}
                   policy. Bill rule: <strong>{companion.billRule}</strong>.
                 </span>
               </label>

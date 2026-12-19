@@ -12,6 +12,7 @@ import {
   Scale,
   LayoutDashboard,
   ChevronRight,
+  Crown,
 } from "lucide-react";
 import { PLATFORM_RULES } from "@/data/companions";
 
@@ -20,6 +21,8 @@ interface SafetyProfileViewProps {
   onTogglePrivacy: () => void;
   discreetNotifications: boolean;
   onToggleDiscreetNotifications: () => void;
+  vibePassActive?: boolean;
+  onToggleVibePass?: () => void;
 }
 
 export function SafetyProfileView({
@@ -27,6 +30,8 @@ export function SafetyProfileView({
   onTogglePrivacy,
   discreetNotifications,
   onToggleDiscreetNotifications,
+  vibePassActive = false,
+  onToggleVibePass,
 }: SafetyProfileViewProps) {
   return (
     <div className="space-y-5 pb-28">
@@ -50,6 +55,37 @@ export function SafetyProfileView({
             <ShieldCheck className="h-3.5 w-3.5" />
             Active
           </span>
+        </div>
+      </div>
+
+      {/* VibePass Guest Membership Card */}
+      <div className="rounded-3xl border border-[#4F46E5]/20 bg-gradient-to-br from-[#EEF2FF] to-white p-4 shadow-xs">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#4F46E5] px-2.5 py-0.5 text-[10px] font-bold text-white">
+              <Crown className="h-3 w-3" />
+              VIBEPASS • ₹399/MO
+            </span>
+            <h3 className="mt-2 text-sm font-bold text-[#0F172A]">
+              {vibePassActive ? "VibePass Active (0% Booking Fee)" : "Unlock 0% Booking Fee"}
+            </h3>
+            <p className="mt-0.5 text-xs text-[#475569]">
+              Save the 10% safety & escrow fee on every meetup + priority slot confirmation.
+            </p>
+          </div>
+          {onToggleVibePass && (
+            <button
+              type="button"
+              onClick={onToggleVibePass}
+              className={`shrink-0 rounded-2xl px-3.5 py-2 text-xs font-semibold transition ${
+                vibePassActive
+                  ? "bg-[#0D9488] text-white"
+                  : "bg-[#4F46E5] text-white shadow-sm"
+              }`}
+            >
+              {vibePassActive ? "Active ✓" : "Activate"}
+            </button>
+          )}
         </div>
       </div>
 

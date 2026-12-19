@@ -26,6 +26,10 @@ export default function AdminDashboardPage() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [passcode, setPasscode] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [dailyBookings, setDailyBookings] = useState(30);
+  const [avgBookingValue, setAvgBookingValue] = useState(2000);
+  const [vibePassUsers, setVibePassUsers] = useState(250);
+  const [boostedCompanions, setBoostedCompanions] = useState(25);
 
   const loadAll = async () => {
     const authRes = await fetch("/api/auth").then((r) => r.json());
@@ -101,6 +105,13 @@ export default function AdminDashboardPage() {
   const pendingKycCount = kycQueue.filter((k) => k.status === "UNDER_REVIEW").length;
   const activeSosCount = sosAlerts.filter((s) => s.status === "ACTIVE").length;
   const totalEscrow = bookings.reduce((acc, b) => acc + b.totalAmount, 0);
+
+  // Unit economics: 20% companion commission + 10% guest fee - ~2% PG & ₹30 ops cost
+  const netPerBooking = Math.round(avgBookingValue * 0.28 - 30);
+  const monthlyBookingProfit = dailyBookings * 30 * Math.max(0, netPerBooking);
+  const monthlySubscriptionProfit =
+    vibePassUsers * 399 + boostedCompanions * 799;
+  const totalMonthlyProfit = monthlyBookingProfit + monthlySubscriptionProfit;
 
   if (isAdmin === false) {
     return (
@@ -363,6 +374,109 @@ export default function AdminDashboardPage() {
             ))}
           </div>
         </section>
+        {/* Live Revenue & Profit Calculator */}
+        <section className="rounded-3xl border border-[#4F46E5]/20 bg-gradient-to-br from-[#EEF2FF]/70 to-white p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-[#0F172A]">
+                Live Revenue & Profit Calculator
+              </h2>
+              <p className="text-xs text-[#475569]">
+                20% commission + 10% safety fee (after ~2% PG & ₹30 KYC/SMS cost) + subscriptions
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#0D9488] px-4 py-2 text-right text-white">
+              <p className="text-[10px] font-medium uppercase tracking-wider opacity-90">
+                Est. Monthly Net Profit
+              </p>
+              <p className="text-lg font-bold">{formatINR(totalMonthlyProfit)}</p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="block text-xs">
+              <span className="flex justify-between font-semibold text-[#0F172A]">
+                <span>Bookings / Day</span>
+                <span className="text-[#4F46E5]">{dailyBookings}</span>
+              </span>
+              <input
+                type="range"
+                min={5}
+                max={200}
+                value={dailyBookings}
+                onChange={(e) => setDailyBookings(Number(e.target.value))}
+                className="mt-1.5 w-full accent-[#4F46E5]"
+              />
+            </label>
+            <label className="block text-xs">
+              <span className="flex justify-between font-semibold text-[#0F172A]">
+                <span>Avg Booking Value</span>
+                <span className="text-[#4F46E5]">{formatINR(avgBookingValue)}</span>
+              </span>
+              <input
+                type="range"
+                min={800}
+                max={6000}
+                step={100}
+                value={avgBookingValue}
+                onChange={(e) => setAvgBookingValue(Number(e.target.value))}
+                className="mt-1.5 w-full accent-[#4F46E5]"
+              />
+            </label>
+            <label className="block text-xs">
+              <span className="flex justify-between font-semibold text-[#0F172A]">
+                <span>VibePass Subscribers (₹399/mo)</span>
+                <span className="text-[#4F46E5]">{vibePassUsers}</span>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={2000}
+                step={25}
+                value={vibePassUsers}
+                onChange={(e) => setVibePassUsers(Number(e.target.value))}
+                className="mt-1.5 w-full accent-[#4F46E5]"
+              />
+            </label>
+            <label className="block text-xs">
+              <span className="flex justify-between font-semibold text-[#0F172A]">
+                <span>Boosted Companions (₹799/mo)</span>
+                <span className="text-[#4F46E5]">{boostedCompanions}</span>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={300}
+                step={5}
+                value={boostedCompanions}
+                onChange={(e) => setBoostedCompanions(Number(e.target.value))}
+                className="mt-1.5 w-full accent-[#4F46E5]"
+              />
+            </label>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2.5 text-center">
+            <div className="rounded-2xl bg-white p-3 border border-[#0F172A]/8">
+              <p className="text-[11px] text-[#475569]">Profit / Booking</p>
+              <p className="mt-0.5 text-sm font-bold text-[#0F172A]">
+                {formatINR(netPerBooking)}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-white p-3 border border-[#0F172A]/8">
+              <p className="text-[11px] text-[#475569]">Subscriptions / Mo</p>
+              <p className="mt-0.5 text-sm font-bold text-[#4F46E5]">
+                {formatINR(monthlySubscriptionProfit)}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-white p-3 border border-[#0F172A]/8">
+              <p className="text-[11px] text-[#475569]">Annual Run Rate</p>
+              <p className="mt-0.5 text-sm font-bold text-[#0D9488]">
+                {formatINR(totalMonthlyProfit * 12)}
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Integration & Database Health */}
         <section className="rounded-3xl border border-[#0F172A]/8 bg-white p-5">
           <h2 className="text-sm font-bold text-[#0F172A]">

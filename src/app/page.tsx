@@ -50,6 +50,7 @@ export default function VibeMateApp() {
   const [searchQuery, setSearchQuery] = useState("");
   const [privacyMode, setPrivacyMode] = useState(false);
   const [discreetNotifications, setDiscreetNotifications] = useState(true);
+  const [vibePassActive, setVibePassActive] = useState(false);
   const [isLoadingFilter, setIsLoadingFilter] = useState(false);
 
   const [selectedCompanion, setSelectedCompanion] = useState<Companion | null>(null);
@@ -317,6 +318,8 @@ export default function VibeMateApp() {
                 onToggleDiscreetNotifications={() =>
                   setDiscreetNotifications((d) => !d)
                 }
+                vibePassActive={vibePassActive}
+                onToggleVibePass={() => setVibePassActive((v) => !v)}
               />
             )}
           </main>
@@ -372,6 +375,7 @@ export default function VibeMateApp() {
           {bookingTarget && (
             <BookingSheet
               companion={bookingTarget}
+              vibePassActive={vibePassActive}
               onClose={() => setBookingTarget(null)}
               onConfirm={handleConfirmBooking}
             />

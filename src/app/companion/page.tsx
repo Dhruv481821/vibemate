@@ -35,6 +35,7 @@ interface CompanionDashboardData {
 export default function CompanionDashboardPage() {
   const [data, setData] = useState<CompanionDashboardData | null>(null);
   const [companionId, setCompanionId] = useState("aarav-blr");
+  const [boostActive, setBoostActive] = useState(false);
 
   const loadDashboard = async (id: string) => {
     const res = await fetch(`/api/companion?companionId=${id}`);
@@ -140,6 +141,34 @@ export default function CompanionDashboardPage() {
               >
                 <Radio className="h-3.5 w-3.5" />
                 {data.companion.availableNow ? "Available Today: ON" : "Offline"}
+              </button>
+            </div>
+
+            {/* Companion Featured Boost Plan */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#4F46E5]/20 bg-gradient-to-r from-[#EEF2FF] to-white p-4">
+              <div>
+                <span className="rounded-full bg-[#4F46E5] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                  FEATURED BOOST • ₹799/MO
+                </span>
+                <p className="mt-1.5 text-sm font-bold text-[#0F172A]">
+                  {boostActive
+                    ? "Top-of-City Placement Active"
+                    : "Rank #1 in Your City Explore"}
+                </p>
+                <p className="text-xs text-[#475569]">
+                  Get 3× more booking requests with priority placement & Super Verified highlight.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBoostActive((b) => !b)}
+                className={`rounded-2xl px-4 py-2.5 text-xs font-semibold transition ${
+                  boostActive
+                    ? "bg-[#0D9488] text-white"
+                    : "bg-[#4F46E5] text-white"
+                }`}
+              >
+                {boostActive ? "Boost Active ✓" : "Enable Boost"}
               </button>
             </div>
 

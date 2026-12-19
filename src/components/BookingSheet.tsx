@@ -17,6 +17,7 @@ import { formatINR } from "@/lib/utils";
 
 interface BookingSheetProps {
   companion: Companion;
+  vibePassActive?: boolean;
   onClose: () => void;
   onConfirm: (booking: BookingItem) => void;
 }
@@ -27,6 +28,7 @@ const DATES = ["Today", "Tomorrow", "Sat, 21 Dec", "Sun, 22 Dec"];
 
 export function BookingSheet({
   companion,
+  vibePassActive = false,
   onClose,
   onConfirm,
 }: BookingSheetProps) {
@@ -38,7 +40,7 @@ export function BookingSheet({
   const [isConfirmed, setIsConfirmed] = useState(false);
 
   const companionFee = companion.hourlyRate * hours;
-  const safetyFee = Math.round(companionFee * 0.1);
+  const safetyFee = vibePassActive ? 0 : Math.round(companionFee * 0.1);
   const totalAmount = companionFee + safetyFee;
 
   const handleConfirm = () => {
@@ -256,7 +258,10 @@ export function BookingSheet({
                   <RollingPrice value={companionFee} className="font-medium text-[#0F172A]" />
                 </div>
                 <div className="mt-1.5 flex justify-between text-xs text-[#475569]">
-                  <span>Safety, KYC & Escrow Protection (10%)</span>
+                  <span>
+                    Safety, KYC & Escrow Protection{" "}
+                    {vibePassActive ? "(VibePass Free)" : "(10%)"}
+                  </span>
                   <RollingPrice value={safetyFee} className="font-medium text-[#0F172A]" />
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-[#0F172A]/8 pt-3">

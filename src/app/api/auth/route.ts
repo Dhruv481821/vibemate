@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { isAdult, SessionRole, signSession, verifySession } from "@/lib/auth";
+import { sendSmsOtp } from "@/lib/integrations";
 import { getStore } from "@/lib/store";
 
 const COOKIE_NAME = "vibemate_session";
@@ -24,15 +25,17 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    // Demo OTP is 123456 (in production, integrate MSG91 / Firebase Auth)
     const code = "123456";
     store.otpStore[phone] = {
       code,
       expiresAt: Date.now() + 5 * 60 * 1000,
     };
+    const smsResult = await sendSmsOtp(phone, code);
     return NextResponse.json({
       ok: true,
-      message: "OTP sent via SMS (Demo OTP: 123456)",
+      provider: smsResult.provider,
+      mode: smsResult.mode,
+      message: smsResult.data.message,
     });
   }
 

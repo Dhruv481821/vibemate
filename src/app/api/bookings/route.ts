@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createEscrowOrder } from "@/lib/integrations";
 import { getStore } from "@/lib/store";
 
 export async function GET() {
@@ -21,8 +22,14 @@ export async function POST(req: NextRequest) {
   const platformFee = Math.round(companionFee * 0.2);
   const totalAmount = companionFee + Math.round(companionFee * 0.1);
 
+  const bookingId = `VM-${Math.floor(1000 + Math.random() * 9000)}`;
+  const escrow = await createEscrowOrder({
+    bookingId,
+    totalAmountINR: totalAmount,
+  });
+
   const booking = {
-    id: `VM-${Math.floor(1000 + Math.random() * 9000)}`,
+    id: bookingId,
     companionId: companion.id,
     companionName: companion.name,
     companionPhoto: companion.photos[0],
@@ -39,7 +46,7 @@ export async function POST(req: NextRequest) {
   };
 
   store.bookings.unshift(booking);
-  return NextResponse.json({ ok: true, booking });
+  return NextResponse.json({ ok: true, booking, escrow });
 }
 
 export async function PATCH(req: NextRequest) {
@@ -52,11 +59,14 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Booking not found" }, { status: 404 });
   }
 
-  if (action === "checkin") {
+  if (action === "checkin" || action === "accept") {
     booking.status = "active";
-    booking.checkedIn = true;
+    if (action === "checkin") booking.checkedIn = true;
   } else if (action === "complete") {
     booking.status = "completed";
+  } else if (action === "reject") {
+    store.bookings = store.bookings.filter((b) => b.id !== id);
+    return NextResponse.json({ ok: true, refunded: true, id });
   }
 
   return NextResponse.json({ ok: true, booking });

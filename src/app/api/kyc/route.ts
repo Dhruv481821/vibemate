@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyKycWithProvider } from "@/lib/integrations";
 import { getStore } from "@/lib/store";
 
 export async function GET() {
@@ -32,8 +33,14 @@ export async function POST(req: NextRequest) {
     submittedAt: "Just now",
   };
 
+  const providerRes = await verifyKycWithProvider({
+    idType: idType as "AADHAAR" | "PAN" | "DIGILOCKER",
+    idLastFour,
+    userName: String(body.userName || "Applicant"),
+  });
+
   store.kycQueue.unshift(record);
-  return NextResponse.json({ ok: true, record });
+  return NextResponse.json({ ok: true, record, integration: providerRes });
 }
 
 export async function PATCH(req: NextRequest) {

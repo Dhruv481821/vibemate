@@ -117,7 +117,17 @@ export function SafetyProfileView({
       </div>
 
       {/* Quick Platform Portals */}
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2.5">
+        <Link
+          href="/companion"
+          className="flex items-center justify-between rounded-2xl border border-[#0F172A]/8 bg-white p-3.5 transition hover:border-[#4F46E5]/30"
+        >
+          <div className="flex items-center gap-2.5">
+            <UserCheck className="h-4 w-4 text-[#4F46E5]" />
+            <span className="text-xs font-semibold text-[#0F172A]">Companion Portal</span>
+          </div>
+          <ChevronRight className="h-4 w-4 text-[#64748B]" />
+        </Link>
         <Link
           href="/become-companion"
           className="flex items-center justify-between rounded-2xl border border-[#0F172A]/8 bg-white p-3.5 transition hover:border-[#4F46E5]/30"

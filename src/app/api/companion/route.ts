@@ -1,0 +1,52 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getStore } from "@/lib/store";
+
+export async function GET(req: NextRequest) {
+  const store = getStore();
+  const companionId = req.nextUrl.searchParams.get("companionId") || "aarav-blr";
+  const companion =
+    store.companions.find((c) => c.id === companionId) ?? store.companions[0];
+
+  const myBookings = store.bookings.filter(
+    (b) => b.companionId === companion.id
+  );
+
+  const completedTotal = myBookings
+    .filter((b) => b.status === "completed")
+    .reduce((sum, b) => sum + b.totalAmount, 0);
+  const escrowHeldTotal = myBookings
+    .filter((b) => b.status === "active" || b.status === "upcoming")
+    .reduce((sum, b) => sum + b.totalAmount, 0);
+
+  return NextResponse.json({
+    companion,
+    bookings: myBookings,
+    wallet: {
+      releasedPayout: Math.round(completedTotal * 0.8),
+      escrowPending: Math.round(escrowHeldTotal * 0.8),
+      platformCommissionRate: 20,
+    },
+    integrations: {
+      smsOtp: Boolean(process.env.MSG91_AUTH_KEY),
+      kycProvider: Boolean(process.env.CASHFREE_CLIENT_ID),
+      escrowGateway: Boolean(process.env.RAZORPAY_KEY_ID),
+    },
+  });
+}
+
+export async function PATCH(req: NextRequest) {
+  const body = await req.json();
+  const store = getStore();
+  const companionId = String(body.companionId || "aarav-blr");
+  const companion = store.companions.find((c) => c.id === companionId);
+
+  if (!companion) {
+    return NextResponse.json({ error: "Companion not found" }, { status: 404 });
+  }
+
+  if (typeof body.availableNow === "boolean") {
+    companion.availableNow = body.availableNow;
+  }
+
+  return NextResponse.json({ ok: true, companion });
+}

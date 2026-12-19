@@ -12,12 +12,12 @@ interface AuthKycModalProps {
 
 export function AuthKycModal({ onClose, onSuccess }: AuthKycModalProps) {
   const [step, setStep] = useState<"phone" | "otp" | "kyc">("phone");
-  const [phone, setPhone] = useState("9876543210");
-  const [name, setName] = useState("Riya Sharma");
-  const [dob, setDob] = useState("1999-05-14");
-  const [otp, setOtp] = useState("123456");
+  const [phone, setPhone] = useState("");
+  const [name, setName] = useState("");
+  const [dob, setDob] = useState("");
+  const [otp, setOtp] = useState("");
   const [idType, setIdType] = useState<"DIGILOCKER" | "AADHAAR" | "PAN">("DIGILOCKER");
-  const [idLastFour, setIdLastFour] = useState("4821");
+  const [idLastFour, setIdLastFour] = useState("");
   const [selfieChecked, setSelfieChecked] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [consentAccepted, setConsentAccepted] = useState(false);

@@ -112,7 +112,7 @@ function createInitialStore(): VibeMateStore {
       {
         id: "usr-guest-1",
         name: "Riya Sharma",
-        phone: "+91 9876543210",
+        phone: "+91 98••••3210",
         role: "GUEST",
         strikes: 0,
         isBanned: false,
@@ -120,7 +120,7 @@ function createInitialStore(): VibeMateStore {
       {
         id: "aarav-blr",
         name: "Aarav Mehta",
-        phone: "+91 9811122233",
+        phone: "+91 98••••2233",
         role: "COMPANION",
         strikes: 0,
         isBanned: false,
@@ -128,7 +128,7 @@ function createInitialStore(): VibeMateStore {
       {
         id: "usr-warn-9",
         name: "Karan J.",
-        phone: "+91 9700011122",
+        phone: "+91 97••••1122",
         role: "GUEST",
         strikes: 2,
         isBanned: false,

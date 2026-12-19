@@ -1,8 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureNeonTables } from "@/lib/db";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 import { getStore } from "@/lib/store";
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`review:${ip}`, 5, 10 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Too many reviews. Retry in ${rl.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
   const body = await req.json();
   const store = getStore();
 
@@ -12,9 +21,9 @@ export async function POST(req: NextRequest) {
   const tag = String(body.tag || "Verified Meetup");
   const author = String(body.author || "Verified Guest");
 
-  if (!companionId || rating < 1 || rating > 5 || !comment) {
+  if (!companionId || rating < 1 || rating > 5 || !comment || comment.length > 400) {
     return NextResponse.json(
-      { error: "Valid companionId, rating (1-5), and comment are required." },
+      { error: "Valid companionId, rating (1-5), and comment (<=400 chars) are required." },
       { status: 400 }
     );
   }

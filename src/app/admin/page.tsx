@@ -122,11 +122,7 @@ export default function AdminDashboardPage() {
             Admin & Safety Ops Login
           </h1>
           <p className="mt-1 text-xs text-[#475569]">
-            Protected route. Enter your Admin passcode (demo:{" "}
-            <code className="rounded bg-[#EEF1F6] px-1.5 py-0.5 font-semibold">
-              vibemate-admin-2026
-            </code>
-            ).
+            Protected route. Enter your Admin passcode to continue.
           </p>
           {loginError && (
             <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700">

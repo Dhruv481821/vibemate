@@ -11,8 +11,27 @@ export default function BecomeCompanionPage() {
   const [area, setArea] = useState("");
   const [hourlyRate, setHourlyRate] = useState("899");
   const [idLastFour, setIdLastFour] = useState("");
+  const [selfieFileName, setSelfieFileName] = useState("");
+  const [fileError, setFileError] = useState("");
   const [consentChecked, setConsentChecked] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFileError("");
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setFileError("Only JPG, PNG, or WebP images are allowed.");
+      setSelfieFileName("");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setFileError("Image must be under 2 MB.");
+      setSelfieFileName("");
+      return;
+    }
+    setSelfieFileName(file.name);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,6 +158,27 @@ export default function BecomeCompanionPage() {
                     placeholder="e.g. 7821"
                     className="mt-1 w-full rounded-2xl border border-[#0F172A]/10 px-3.5 py-2.5 font-mono text-xs outline-none focus:border-[#4F46E5]"
                   />
+                </div>
+
+                <div>
+                  <label htmlFor="selfie-upload" className="text-xs font-semibold text-[#0F172A]">
+                    Original Selfie / Profile Photo (JPG, PNG, WebP • Max 2 MB)
+                  </label>
+                  <input
+                    id="selfie-upload"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFileChange}
+                    className="mt-1 block w-full rounded-2xl border border-[#0F172A]/15 bg-[#F7F8FA] px-3 py-2 text-xs text-[#0F172A] file:mr-3 file:rounded-xl file:border-0 file:bg-[#4F46E5] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                  />
+                  {fileError && (
+                    <p className="mt-1 text-[11px] font-medium text-red-600">{fileError}</p>
+                  )}
+                  {selfieFileName && !fileError && (
+                    <p className="mt-1 text-[11px] font-medium text-[#0D9488]">
+                      Verified image ready: {selfieFileName}
+                    </p>
+                  )}
                 </div>
 
                 <label className="flex cursor-pointer items-start gap-2 rounded-2xl bg-[#E6F7F5] p-3 text-xs text-[#0F172A]">

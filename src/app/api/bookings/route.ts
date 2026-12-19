@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getNeonSql } from "@/lib/db";
 import { createEscrowOrder } from "@/lib/integrations";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 import { getStore } from "@/lib/store";
 
 export async function GET() {
@@ -9,6 +10,14 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`booking:${ip}`, 10, 10 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Too many booking requests. Retry in ${rl.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
   const body = await req.json();
   const store = getStore();
 
@@ -82,6 +91,11 @@ export async function PATCH(req: NextRequest) {
   const body = await req.json();
   const store = getStore();
   const { id, action } = body;
+
+  const allowedActions = ["checkin", "complete", "accept", "reject", "cancel"];
+  if (!allowedActions.includes(String(action))) {
+    return NextResponse.json({ error: "Invalid booking action" }, { status: 400 });
+  }
 
   const booking = store.bookings.find((b) => b.id === id);
   if (!booking) {

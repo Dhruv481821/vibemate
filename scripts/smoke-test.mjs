@@ -119,7 +119,42 @@ async function run() {
   assert.ok(delRes.deletionId?.startsWith("DEL-"));
   console.log("PASS 8: DPDP Data deletion (/api/account/delete)");
 
-  console.log("\nAll 8 VibeMate smoke tests PASSED.");
+  // 9. Break-test: Invalid action, oversized chat, unauthenticated KYC PATCH
+  const badAction = await fetch(`${BASE}/api/bookings`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: "VM-8492", action: "hack" }),
+  });
+  assert.equal(badAction.status, 400, "Invalid booking action must return 400");
+
+  const longChat = await fetch(`${BASE}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ companionId: "aarav-blr", text: "a".repeat(600) }),
+  });
+  assert.equal(longChat.status, 400, "Oversized chat message must return 400");
+
+  const unauthKyc = await fetch(`${BASE}/api/kyc`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: "KYC-104", status: "VERIFIED" }),
+  });
+  assert.equal(unauthKyc.status, 403, "Unauthenticated KYC approval must return 403");
+  console.log("PASS 9: Break-test invalid inputs & unauthenticated admin mutations");
+
+  // 10. Razorpay webhook signature guard
+  const badWebhook = await fetch(`${BASE}/api/webhooks/razorpay`, {
+    method: "POST",
+    headers: { "x-razorpay-signature": "forged_sig" },
+    body: JSON.stringify({ event: "payment.captured" }),
+  });
+  assert.ok(
+    badWebhook.status === 401 || badWebhook.status === 503,
+    "Unverified webhook must never succeed"
+  );
+  console.log("PASS 10: Razorpay webhook signature guard");
+
+  console.log("\nAll 10 VibeMate security & smoke tests PASSED.");
 }
 
 run().catch((err) => {

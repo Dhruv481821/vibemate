@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureNeonTables } from "@/lib/db";
 import { broadcastChatMessage } from "@/lib/realtime";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 import { getStore } from "@/lib/store";
 import { maskSensitiveText } from "@/lib/utils";
 
@@ -14,13 +15,24 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`chat:${ip}`, 30, 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Slow down. Retry in ${rl.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
   const body = await req.json();
   const store = getStore();
   const companionId = String(body.companionId || "");
   const rawText = String(body.text || "").trim();
 
-  if (!companionId || !rawText) {
-    return NextResponse.json({ error: "Missing companionId or text" }, { status: 400 });
+  if (!companionId || !rawText || rawText.length > 500) {
+    return NextResponse.json(
+      { error: "Message must be 1–500 characters." },
+      { status: 400 }
+    );
   }
 
   // Server-side enforcement: always mask phone numbers and @handles before saving

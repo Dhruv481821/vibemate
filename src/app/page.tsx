@@ -1,0 +1,363 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import {
+  Compass,
+  CalendarCheck2,
+  MessageCircleHeart,
+  ShieldCheck,
+  Eye,
+  EyeOff,
+  MapPin,
+  Search,
+} from "lucide-react";
+import {
+  BookingItem,
+  CATEGORIES,
+  CategoryId,
+  ChatMessage,
+  CITIES,
+  COMPANIONS,
+  Companion,
+  INITIAL_BOOKINGS,
+  INITIAL_CHATS,
+} from "@/data/companions";
+import { VibeMateLogo } from "@/components/VibeMateLogo";
+import { CompanionCard } from "@/components/CompanionCard";
+import { CompanionCardSkeleton } from "@/components/RollingPrice";
+import { ProfileDetailModal } from "@/components/ProfileDetailModal";
+import { BookingSheet } from "@/components/BookingSheet";
+import { BookingsAndSafetyView } from "@/components/BookingsAndSafetyView";
+import { MaskedChatView } from "@/components/MaskedChatView";
+import { SafetyProfileView } from "@/components/SafetyProfileView";
+
+type TabId = "explore" | "bookings" | "chat" | "safety";
+
+const NAV_ITEMS: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: "explore", label: "Explore", icon: Compass },
+  { id: "bookings", label: "Meetups", icon: CalendarCheck2 },
+  { id: "chat", label: "Chat", icon: MessageCircleHeart },
+  { id: "safety", label: "Rules", icon: ShieldCheck },
+];
+
+export default function VibeMateApp() {
+  const [activeTab, setActiveTab] = useState<TabId>("explore");
+  const [selectedCity, setSelectedCity] = useState<string>("All Cities");
+  const [selectedCategory, setSelectedCategory] = useState<CategoryId>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [privacyMode, setPrivacyMode] = useState(false);
+  const [discreetNotifications, setDiscreetNotifications] = useState(true);
+  const [isLoadingFilter, setIsLoadingFilter] = useState(false);
+
+  const [selectedCompanion, setSelectedCompanion] = useState<Companion | null>(null);
+  const [bookingTarget, setBookingTarget] = useState<Companion | null>(null);
+  const [bookings, setBookings] = useState<BookingItem[]>(INITIAL_BOOKINGS);
+  const [chats, setChats] = useState<Record<string, ChatMessage[]>>(INITIAL_CHATS);
+
+  const triggerFilterShimmer = (fn: () => void) => {
+    setIsLoadingFilter(true);
+    fn();
+    setTimeout(() => setIsLoadingFilter(false), 320);
+  };
+
+  const filteredCompanions = useMemo(() => {
+    return COMPANIONS.filter((c) => {
+      const cityMatch = selectedCity === "All Cities" || c.city === selectedCity;
+      const catMatch =
+        selectedCategory === "all" || c.categories.includes(selectedCategory);
+      const q = searchQuery.trim().toLowerCase();
+      const queryMatch =
+        !q ||
+        c.name.toLowerCase().includes(q) ||
+        c.area.toLowerCase().includes(q) ||
+        c.interests.some((i) => i.toLowerCase().includes(q));
+      return cityMatch && catMatch && queryMatch;
+    });
+  }, [selectedCity, selectedCategory, searchQuery]);
+
+  const handleConfirmBooking = (newBooking: BookingItem) => {
+    setBookings((prev) => [newBooking, ...prev]);
+    setChats((prev) => {
+      if (prev[newBooking.companionId]) return prev;
+      return {
+        ...prev,
+        [newBooking.companionId]: [
+          {
+            id: `sys-${Date.now()}`,
+            sender: "system",
+            text: `Booking #${newBooking.id} requested for ${newBooking.spot}. Phone numbers & @handles are auto-masked.`,
+            time: "Just now",
+          },
+        ],
+      };
+    });
+    setBookingTarget(null);
+    setSelectedCompanion(null);
+    setActiveTab("bookings");
+  };
+
+  const handleCheckIn = (bookingId: string) => {
+    setBookings((prev) =>
+      prev.map((b) =>
+        b.id === bookingId ? { ...b, status: "active", checkedIn: true } : b
+      )
+    );
+  };
+
+  const handleCompleteBooking = (bookingId: string) => {
+    setBookings((prev) =>
+      prev.map((b) =>
+        b.id === bookingId ? { ...b, status: "completed" } : b
+      )
+    );
+  };
+
+  const handleSendMessage = (companionId: string, msg: ChatMessage) => {
+    setChats((prev) => ({
+      ...prev,
+      [companionId]: [...(prev[companionId] ?? []), msg],
+    }));
+  };
+
+  return (
+    <LayoutGroup>
+      <div className="min-h-screen bg-[#F7F8FA]">
+        {/* Effect 6: Background Scale-Down when Booking Sheet is open */}
+        <motion.div
+          animate={{
+            scale: bookingTarget ? 0.96 : 1,
+            borderRadius: bookingTarget ? "24px" : "0px",
+          }}
+          transition={{ type: "spring", damping: 28, stiffness: 280 }}
+          className="mx-auto min-h-screen max-w-2xl origin-top bg-[#F7F8FA]"
+        >
+          {/* Effect 4: Frosted Glass Sticky Header */}
+          <header className="sticky top-0 z-30 border-b border-[#0F172A]/8 bg-[#F7F8FA]/80 px-4 py-3 backdrop-blur-xl">
+            <div className="flex items-center justify-between">
+              <VibeMateLogo size="sm" showTagline />
+
+              <div className="flex items-center gap-2">
+                {/* City Selector */}
+                <div className="relative flex items-center rounded-full border border-[#0F172A]/10 bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A] shadow-2xs">
+                  <MapPin className="mr-1 h-3.5 w-3.5 text-[#4F46E5]" />
+                  <select
+                    aria-label="Filter by city"
+                    value={selectedCity}
+                    onChange={(e) =>
+                      triggerFilterShimmer(() => setSelectedCity(e.target.value))
+                    }
+                    className="bg-transparent pr-1 text-xs font-semibold outline-none"
+                  >
+                    {CITIES.map((city) => (
+                      <option key={city} value={city}>
+                        {city}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Effect 8: Discreet Privacy Blur Toggle */}
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.92 }}
+                  onClick={() => setPrivacyMode((p) => !p)}
+                  aria-label="Toggle Discreet Privacy Blur"
+                  title="Discreet Privacy Blur"
+                  className={`flex h-8 w-8 items-center justify-center rounded-full border transition ${
+                    privacyMode
+                      ? "border-[#0D9488] bg-[#0D9488] text-white"
+                      : "border-[#0F172A]/10 bg-white text-[#0F172A]"
+                  }`}
+                >
+                  {privacyMode ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </motion.button>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Content */}
+          <main className="px-4 pt-4">
+            {activeTab === "explore" && (
+              <div className="space-y-4 pb-28">
+                {/* Editorial Hero Banner */}
+                <div className="rounded-3xl border border-[#0F172A]/8 bg-gradient-to-br from-white via-[#F8FAFC] to-[#EEF2FF] p-4 shadow-2xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F7F5] px-2.5 py-1 text-[11px] font-semibold text-[#0D9488]">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      100% Platonic • 18+ KYC Verified • Public Places Only
+                    </span>
+                  </div>
+                  <h1 className="mt-2.5 font-serif text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">
+                    Good company, zero awkwardness.
+                  </h1>
+                  <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+                    Book background-verified companions for coffee, movies, events, or city walks — protected by escrow & live SOS.
+                  </p>
+
+                  {/* Search Input */}
+                  <div className="mt-3 flex items-center gap-2 rounded-2xl border border-[#0F172A]/10 bg-white px-3.5 py-2.5 shadow-2xs">
+                    <Search className="h-4 w-4 text-[#64748B]" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search by interest, area, or name (e.g. Coffee, Bandra)..."
+                      className="w-full bg-transparent text-xs text-[#0F172A] outline-none placeholder:text-[#64748B]"
+                    />
+                  </div>
+                </div>
+
+                {/* Effect 5: Sliding Liquid Pill Indicator (Category Filter) */}
+                <div className="no-scrollbar flex gap-1.5 overflow-x-auto py-1">
+                  {CATEGORIES.map((cat) => {
+                    const active = selectedCategory === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() =>
+                          triggerFilterShimmer(() => setSelectedCategory(cat.id))
+                        }
+                        className={`relative shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
+                          active ? "text-white" : "text-[#475569] hover:text-[#0F172A]"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="categoryPill"
+                            transition={{
+                              type: "spring",
+                              stiffness: 380,
+                              damping: 30,
+                            }}
+                            className="absolute inset-0 rounded-full bg-[#0F172A]"
+                          />
+                        )}
+                        <span className="relative z-10">{cat.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Companion Grid with Effect 12 Warm Skeleton Shimmer */}
+                {isLoadingFilter ? (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <CompanionCardSkeleton />
+                    <CompanionCardSkeleton />
+                  </div>
+                ) : filteredCompanions.length > 0 ? (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {filteredCompanions.map((companion) => (
+                      <CompanionCard
+                        key={companion.id}
+                        companion={companion}
+                        privacyMode={privacyMode}
+                        onSelect={setSelectedCompanion}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-3xl border border-[#0F172A]/8 bg-white p-8 text-center">
+                    <p className="text-sm font-semibold text-[#0F172A]">
+                      No companions match this filter
+                    </p>
+                    <p className="mt-1 text-xs text-[#475569]">
+                      Try switching city or selecting “All Vibes”.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === "bookings" && (
+              <BookingsAndSafetyView
+                bookings={bookings}
+                onCheckIn={handleCheckIn}
+                onComplete={handleCompleteBooking}
+              />
+            )}
+
+            {activeTab === "chat" && (
+              <MaskedChatView
+                chats={chats}
+                onSendMessage={handleSendMessage}
+              />
+            )}
+
+            {activeTab === "safety" && (
+              <SafetyProfileView
+                privacyMode={privacyMode}
+                onTogglePrivacy={() => setPrivacyMode((p) => !p)}
+                discreetNotifications={discreetNotifications}
+                onToggleDiscreetNotifications={() =>
+                  setDiscreetNotifications((d) => !d)
+                }
+              />
+            )}
+          </main>
+
+          {/* Effect 4 + Effect 5: Frosted Glass Sticky Bottom Navigation with Sliding Pill */}
+          <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl border-t border-[#0F172A]/8 bg-[#F7F8FA]/85 px-4 py-2 backdrop-blur-xl">
+            <div className="flex items-center justify-around">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`relative flex flex-col items-center gap-0.5 rounded-2xl px-4 py-1.5 text-[11px] font-semibold transition-colors ${
+                      active ? "text-[#4F46E5]" : "text-[#475569]"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="navPill"
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 30,
+                        }}
+                        className="absolute inset-0 rounded-2xl bg-[#EEF2FF]"
+                      />
+                    )}
+                    <Icon className="relative z-10 h-5 w-5" />
+                    <span className="relative z-10">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        </motion.div>
+
+        {/* Modals & Sheets */}
+        <AnimatePresence>
+          {selectedCompanion && !bookingTarget && (
+            <ProfileDetailModal
+              companion={selectedCompanion}
+              privacyMode={privacyMode}
+              onClose={() => setSelectedCompanion(null)}
+              onBook={(comp) => setBookingTarget(comp)}
+            />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {bookingTarget && (
+            <BookingSheet
+              companion={bookingTarget}
+              onClose={() => setBookingTarget(null)}
+              onConfirm={handleConfirmBooking}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+    </LayoutGroup>
+  );
+}

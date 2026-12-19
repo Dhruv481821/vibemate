@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  --vm-bg: #F7F8FA;
+  --vm-surface: #FFFFFF;
+  --vm-surface-soft: #EEF1F6;
+  --vm-ink: #0F172A;
+  --vm-muted: #475569;
+  --vm-accent: #4F46E5;
+  --vm-accent-soft: #EEF2FF;
+  --vm-trust: #0D9488;
+  --vm-trust-soft: #E6F7F5;
+  --vm-border: rgba(15, 23, 42, 0.08);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--vm-bg);
+    color: var(--vm-ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* Hide scrollbars cleanly for horizontal pill rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Effect 7: Metallic light-sweep shimmer on Verified badges */
+@keyframes verifiedSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  45%, 100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.verified-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.verified-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.65),
+    transparent
+  );
+  animation: verifiedSweep 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Effect 12: Cool Mist Skeleton Shimmer */
+@keyframes warmSkeleton {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-warm {
+  background: linear-gradient(
+    90deg,
+    #e6eaf0 25%,
+    #f7f8fa 50%,
+    #e6eaf0 75%
+  );
+  background-size: 200% 100%;
+  animation: warmSkeleton 1.5s ease-in-out infinite;
+}

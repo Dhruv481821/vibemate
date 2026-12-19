@@ -1,0 +1,49 @@
+import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans, Fraunces } from "next/font/google";
+import "./globals.css";
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "VibeMate — Verified Platonic Companionship in India",
+  description:
+    "Book ID-verified, background-checked platonic companions for coffee, movies, events, and city walks. Public meetups only.",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "VibeMate",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor: "#F7F8FA",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" className={`${jakarta.variable} ${fraunces.variable}`}>
+      <body className="font-sans antialiased bg-[#F7F8FA] text-[#0F172A] selection:bg-[#4F46E5]/20 selection:text-[#0F172A]">
+        {children}
+      </body>
+    </html>
+  );
+}

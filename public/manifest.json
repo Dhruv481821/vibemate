@@ -1,0 +1,10 @@
+{
+  "name": "VibeMate — Verified Platonic Companionship",
+  "short_name": "VibeMate",
+  "description": "India's safest ID-verified platonic companionship & social partner platform. Public meetups only.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F8FA",
+  "theme_color": "#4F46E5",
+  "orientation": "portrait"
+}

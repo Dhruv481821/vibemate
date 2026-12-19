@@ -1,0 +1,138 @@
+"use client";
+
+import React from "react";
+import {
+  ShieldCheck,
+  EyeOff,
+  BellOff,
+  FileText,
+  UserCheck,
+} from "lucide-react";
+import { PLATFORM_RULES } from "@/data/companions";
+
+interface SafetyProfileViewProps {
+  privacyMode: boolean;
+  onTogglePrivacy: () => void;
+  discreetNotifications: boolean;
+  onToggleDiscreetNotifications: () => void;
+}
+
+export function SafetyProfileView({
+  privacyMode,
+  onTogglePrivacy,
+  discreetNotifications,
+  onToggleDiscreetNotifications,
+}: SafetyProfileViewProps) {
+  return (
+    <div className="space-y-5 pb-28">
+      {/* Guest KYC Card */}
+      <div className="rounded-3xl border border-[#0F172A]/8 bg-white p-4 shadow-xs">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#4F46E5]">
+              <UserCheck className="h-6 w-6" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-[#0F172A]">
+                Verified Guest Account
+              </h3>
+              <p className="text-xs text-[#475569]">
+                18+ DigiLocker ID & Live Selfie Verified
+              </p>
+            </div>
+          </div>
+          <span className="verified-shimmer inline-flex items-center gap-1 rounded-full bg-[#0D9488] px-2.5 py-1 text-[11px] font-semibold text-white">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Active
+          </span>
+        </div>
+      </div>
+
+      {/* Discreet Controls */}
+      <div className="space-y-2.5 rounded-3xl border border-[#0F172A]/8 bg-white p-4 shadow-xs">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[#475569]">
+          Privacy & Hygiene Controls
+        </h3>
+
+        <div className="flex items-center justify-between py-1.5">
+          <div className="flex items-center gap-3">
+            <EyeOff className="h-4 w-4 text-[#4F46E5]" />
+            <div>
+              <p className="text-xs font-semibold text-[#0F172A]">
+                Discreet Blur Mode
+              </p>
+              <p className="text-[11px] text-[#475569]">
+                Blur companion photos & full names in public
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onTogglePrivacy}
+            aria-label="Toggle discreet blur mode"
+            className={`relative h-6 w-11 rounded-full transition-colors ${
+              privacyMode ? "bg-[#0D9488]" : "bg-[#D6D3D1]"
+            }`}
+          >
+            <span
+              className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                privacyMode ? "left-5.5" : "left-0.5"
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-[#0F172A]/8 pt-3">
+          <div className="flex items-center gap-3">
+            <BellOff className="h-4 w-4 text-[#4F46E5]" />
+            <div>
+              <p className="text-xs font-semibold text-[#0F172A]">
+                Discreet Lock-Screen Alerts
+              </p>
+              <p className="text-[11px] text-[#475569]">
+                Hide names & meetup details from notifications
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onToggleDiscreetNotifications}
+            aria-label="Toggle discreet notifications"
+            className={`relative h-6 w-11 rounded-full transition-colors ${
+              discreetNotifications ? "bg-[#0D9488]" : "bg-[#D6D3D1]"
+            }`}
+          >
+            <span
+              className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                discreetNotifications ? "left-5.5" : "left-0.5"
+              }`}
+            />
+          </button>
+        </div>
+      </div>
+
+      {/* Decided 7 Platform Rules */}
+      <div className="space-y-2.5">
+        <div className="flex items-center gap-2">
+          <FileText className="h-4 w-4 text-[#4F46E5]" />
+          <h3 className="text-sm font-bold text-[#0F172A]">
+            VibeMate Community & Safety Rules
+          </h3>
+        </div>
+        <div className="space-y-2">
+          {PLATFORM_RULES.map((rule) => (
+            <div
+              key={rule.title}
+              className="rounded-2xl border border-[#0F172A]/8 bg-white p-3.5"
+            >
+              <p className="text-xs font-bold text-[#0F172A]">{rule.title}</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+                {rule.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

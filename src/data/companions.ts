@@ -75,9 +75,9 @@ export const COMPANIONS: Companion[] = [
     categories: ["coffee", "movies", "tour"],
     interests: ["Specialty Coffee", "A24 Films", "Bookstores", "Photography"],
     photos: [
-      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=75&fm=webp",
+      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=75&fm=webp",
+      "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=600&q=75&fm=webp",
     ],
     publicSpots: [
       "Third Wave Coffee, 100ft Rd",
@@ -125,9 +125,9 @@ export const COMPANIONS: Companion[] = [
     categories: ["events", "coffee", "movies"],
     interests: ["Architecture", "Stand-up Comedy", "Art Galleries", "Jazz"],
     photos: [
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1480455624313-e29b44bbfde1?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=75&fm=webp",
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=75&fm=webp",
+      "https://images.unsplash.com/photo-1480455624313-e29b44bbfde1?auto=format&fit=crop&w=600&q=75&fm=webp",
     ],
     publicSpots: [
       "Subko Cacao, Bandra",
@@ -166,8 +166,8 @@ export const COMPANIONS: Companion[] = [
     categories: ["tour", "gaming", "coffee"],
     interests: ["Street Food", "Bowling & Arcade", "Lodhi Walks", "Cricket"],
     photos: [
-      "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=600&q=75&fm=webp",
+      "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=600&q=75&fm=webp",
     ],
     publicSpots: [
       "Blue Tokai, Saket",
@@ -206,8 +206,8 @@ export const COMPANIONS: Companion[] = [
     categories: ["gaming", "movies", "coffee"],
     interests: ["Board Games", "Anime", "PlayStation", "Filter Coffee"],
     photos: [
-      "https://images.unsplash.com/photo-1534030347209-467a5b0ad3e6?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1513956589380-bad6acb9b9d4?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1534030347209-467a5b0ad3e6?auto=format&fit=crop&w=600&q=75&fm=webp",
+      "https://images.unsplash.com/photo-1513956589380-bad6acb9b9d4?auto=format&fit=crop&w=600&q=75&fm=webp",
     ],
     publicSpots: [
       "Dialogs Cafe, Koramangala",
@@ -245,8 +245,8 @@ export const COMPANIONS: Companion[] = [
     categories: ["events", "tour", "coffee"],
     interests: ["Live Music", "Museums", "Mentorship", "Chai"],
     photos: [
-      "https://images.unsplash.com/photo-1504257432389-52343af06ae3?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1463453091185-61582044d556?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1504257432389-52343af06ae3?auto=format&fit=crop&w=600&q=75&fm=webp",
+      "https://images.unsplash.com/photo-1463453091185-61582044d556?auto=format&fit=crop&w=600&q=75&fm=webp",
     ],
     publicSpots: [
       "Cha Bar, Connaught Place",
@@ -289,7 +289,7 @@ export const INITIAL_BOOKINGS: BookingItem[] = [
     companionId: "aarav-blr",
     companionName: "Aarav Mehta",
     companionPhoto:
-      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=320&q=75&fm=webp",
     city: "Bengaluru",
     spot: "Third Wave Coffee, 100ft Rd",
     dateLabel: "Today",
@@ -305,7 +305,7 @@ export const INITIAL_BOOKINGS: BookingItem[] = [
     companionId: "kabir-bom",
     companionName: "Kabir Malhotra",
     companionPhoto:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=320&q=75&fm=webp",
     city: "Mumbai",
     spot: "Subko Cacao, Bandra",
     dateLabel: "Sat, 21 Dec",

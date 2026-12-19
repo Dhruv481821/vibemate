@@ -96,7 +96,22 @@ async function run() {
   assert.equal(revRes.ok, true);
   console.log("PASS 6: Two-way review submission");
 
-  console.log("\nAll 6 VibeMate smoke tests PASSED.");
+  // 7. Contact form submission
+  const contactRes = await fetch(`${BASE}/api/contact`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: "Test User",
+      email: "test@vibemate.in",
+      topic: "General Support",
+      message: "Checking support contact endpoint.",
+    }),
+  }).then((r) => r.json());
+  assert.equal(contactRes.ok, true);
+  assert.ok(contactRes.ticketId?.startsWith("TKT-"));
+  console.log("PASS 7: Contact form API (/api/contact)");
+
+  console.log("\nAll 7 VibeMate smoke tests PASSED.");
 }
 
 run().catch((err) => {

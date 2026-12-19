@@ -314,7 +314,8 @@ export default function VibeMateApp() {
                     <Link href="/legal#privacy" className="hover:underline">Privacy Policy</Link>
                     <Link href="/legal#terms" className="hover:underline">Terms</Link>
                     <Link href="/legal#cookies" className="hover:underline">Cookies</Link>
-                    <Link href="/legal#business" className="hover:underline">Contact & Grievance</Link>
+                    <Link href="/contact" className="hover:underline">Contact Us</Link>
+                    <Link href="/legal#business" className="hover:underline">Grievance</Link>
                   </div>
                 </footer>
               </div>

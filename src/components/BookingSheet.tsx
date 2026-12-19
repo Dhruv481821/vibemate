@@ -37,7 +37,7 @@ export function BookingSheet({
   const [selectedDate, setSelectedDate] = useState(DATES[0]);
   const [selectedTime, setSelectedTime] = useState(TIME_SLOTS[1]);
   const [selectedSpot, setSelectedSpot] = useState(companion.publicSpots[0]);
-  const [pledgeAccepted, setPledgeAccepted] = useState(true);
+  const [pledgeAccepted, setPledgeAccepted] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
 
   useEffect(() => {
@@ -296,9 +296,14 @@ export function BookingSheet({
                   <RollingPrice value={safetyFee} className="font-medium text-[#0F172A]" />
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-[#0F172A]/8 pt-3">
-                  <span className="text-sm font-bold text-[#0F172A]">
-                    Total Escrow Amount
-                  </span>
+                  <div>
+                    <span className="text-sm font-bold text-[#0F172A]">
+                      Total Payable (All-Inclusive)
+                    </span>
+                    <p className="text-[10px] text-[#475569]">
+                      No hidden fees • Gateway & taxes included
+                    </p>
+                  </div>
                   <RollingPrice
                     value={totalAmount}
                     className="text-lg font-bold text-[#4F46E5]"

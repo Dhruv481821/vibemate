@@ -111,7 +111,15 @@ async function run() {
   assert.ok(contactRes.ticketId?.startsWith("TKT-"));
   console.log("PASS 7: Contact form API (/api/contact)");
 
-  console.log("\nAll 7 VibeMate smoke tests PASSED.");
+  // 8. DPDP Data deletion endpoint
+  const delRes = await fetch(`${BASE}/api/account/delete`, {
+    method: "POST",
+  }).then((r) => r.json());
+  assert.equal(delRes.ok, true);
+  assert.ok(delRes.deletionId?.startsWith("DEL-"));
+  console.log("PASS 8: DPDP Data deletion (/api/account/delete)");
+
+  console.log("\nAll 8 VibeMate smoke tests PASSED.");
 }
 
 run().catch((err) => {

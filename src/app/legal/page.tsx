@@ -77,6 +77,22 @@ export default function LegalPage() {
               </ul>
             </section>
 
+            {/* 2b. Dedicated Refund Policy */}
+            <section id="refund-policy" className="rounded-2xl bg-[#F7F8FA] p-4">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                <FileCheck2 className="h-4 w-4 text-[#4F46E5]" />
+                3. Dedicated Refund & Escrow Policy
+              </h2>
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                <li><strong>Companion Declines / Cancels:</strong> 100% automatic refund to original UPI/Card within 5–7 business days.</li>
+                <li><strong>Guest Cancels 24h+ Before Meetup:</strong> 100% full refund.</li>
+                <li><strong>Guest Cancels 6–24h Before Meetup:</strong> 50% refund (50% compensates companion’s blocked slot).</li>
+                <li><strong>Guest Cancels &lt;6h or No-Show:</strong> 0% refund.</li>
+                <li><strong>Companion &gt;15 Mins Late:</strong> 100% penalty-free refund for the guest.</li>
+                <li><strong>Zero Hidden Fees:</strong> Total payable shown at checkout includes companion fee + 10% platform safety fee (or ₹0 with VibePass).</li>
+              </ul>
+            </section>
+
             {/* 3. Cookies Policy */}
             <section id="cookies" className="rounded-2xl bg-[#F7F8FA] p-4">
               <h2 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
@@ -174,6 +190,13 @@ export default function LegalPage() {
                 </p>
                 <p><strong>Copyright:</strong> © 2026 VibeMate India</p>
               </div>
+              <p className="mt-2">
+                <strong>Self-Serve Data Deletion:</strong> You can permanently erase your session and personal records anytime from the <strong>Rules &amp; Privacy</strong> tab in the app or by emailing{" "}
+                <a href="mailto:grievance@vibemate.in" className="font-semibold text-[#4F46E5] underline">
+                  grievance@vibemate.in
+                </a>
+                .
+              </p>
             </section>
           </div>
         </div>

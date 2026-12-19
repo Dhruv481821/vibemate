@@ -71,7 +71,7 @@ export default function BecomeCompanionPage() {
                 Apply as a Verified Companion
               </h1>
               <p className="mt-1 text-xs text-[#475569]">
-                Join India’s safest platonic companionship network. 18+ KYC & public-place meetups mandatory.
+                Apply to join VibeMate’s platonic companionship network. 18+ KYC & public-place meetups mandatory.
               </p>
 
               <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">

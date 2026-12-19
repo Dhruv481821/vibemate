@@ -372,6 +372,7 @@ export default function VibeMateApp() {
                     <Link href="/legal#cookies" className="hover:underline">Cookies</Link>
                     <Link href="/contact" className="hover:underline">Contact Us</Link>
                     <Link href="/legal#business" className="hover:underline">Grievance</Link>
+            <Link href="/legal#refund-policy" className="hover:underline">Refund Policy</Link>
                   </div>
                   <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[#0F172A]">
                     <a

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   ChevronRight,
   Crown,
+  Trash2,
 } from "lucide-react";
 import { PLATFORM_RULES } from "@/data/companions";
 
@@ -33,6 +34,15 @@ export function SafetyProfileView({
   vibePassActive = false,
   onToggleVibePass,
 }: SafetyProfileViewProps) {
+  const [deletionMsg, setDeletionMsg] = useState<string | null>(null);
+
+  const handleDeleteData = async () => {
+    const res = await fetch("/api/account/delete", { method: "POST" });
+    const data = await res.json();
+    if (res.ok) {
+      setDeletionMsg(`${data.message} Receipt: ${data.deletionId}`);
+    }
+  };
   return (
     <div className="space-y-5 pb-28">
       {/* Guest KYC Card */}
@@ -194,6 +204,33 @@ export function SafetyProfileView({
           </div>
           <ChevronRight className="h-4 w-4 text-[#64748B]" />
         </Link>
+      </div>
+
+      {/* DPDP Data Deletion Card */}
+      <div className="rounded-3xl border border-red-200 bg-white p-4 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold text-[#0F172A]">
+              Your Data &amp; Right to Erasure (DPDP Act)
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#475569]">
+              We never collect unnecessary data. Erase your session &amp; stored records anytime.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleDeleteData}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            Delete My Data
+          </button>
+        </div>
+        {deletionMsg && (
+          <p className="mt-2.5 rounded-xl bg-[#E6F7F5] px-3 py-2 text-xs font-medium text-[#0D9488]">
+            {deletionMsg}
+          </p>
+        )}
       </div>
 
       {/* Decided 7 Platform Rules */}

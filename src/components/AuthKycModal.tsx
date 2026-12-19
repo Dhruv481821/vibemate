@@ -18,7 +18,8 @@ export function AuthKycModal({ onClose, onSuccess }: AuthKycModalProps) {
   const [otp, setOtp] = useState("123456");
   const [idType, setIdType] = useState<"DIGILOCKER" | "AADHAAR" | "PAN">("DIGILOCKER");
   const [idLastFour, setIdLastFour] = useState("4821");
-  const [selfieChecked, setSelfieChecked] = useState(true);
+  const [selfieChecked, setSelfieChecked] = useState(false);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -189,12 +190,24 @@ export function AuthKycModal({ onClose, onSuccess }: AuthKycModalProps) {
               <input
                 type="checkbox"
                 required
+                checked={ageConfirmed}
+                onChange={(e) => setAgeConfirmed(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[#4F46E5]"
+              />
+              <span>
+                <strong>18+ Age Consent:</strong> I confirm I am 18 years or older.
+              </span>
+            </label>
+            <label className="flex cursor-pointer items-start gap-2 rounded-2xl bg-[#EEF2FF]/70 p-2.5 text-[11px] text-[#334155]">
+              <input
+                type="checkbox"
+                required
                 checked={consentAccepted}
                 onChange={(e) => setConsentAccepted(e.target.checked)}
                 className="mt-0.5 h-4 w-4 accent-[#4F46E5]"
               />
               <span>
-                I consent to data collection for 18+ KYC & agree to the{" "}
+                I consent to minimal data collection (only last 4 ID digits & 18+ DOB) & agree to the{" "}
                 <Link href="/legal#terms" className="font-semibold text-[#4F46E5] underline">
                   Terms
                 </Link>{" "}
@@ -211,6 +224,8 @@ export function AuthKycModal({ onClose, onSuccess }: AuthKycModalProps) {
                 onClick={() => {
                   setName("");
                   setPhone("");
+                  setAgeConfirmed(false);
+                  setConsentAccepted(false);
                   setError("");
                 }}
                 className="rounded-2xl border border-[#0F172A]/15 bg-white px-4 py-3 text-xs font-semibold text-[#0F172A]"
@@ -219,7 +234,7 @@ export function AuthKycModal({ onClose, onSuccess }: AuthKycModalProps) {
               </button>
               <button
                 type="submit"
-                disabled={loading || !consentAccepted}
+                disabled={loading || !consentAccepted || !ageConfirmed}
                 className="flex-1 rounded-2xl bg-[#4F46E5] py-3 text-xs font-semibold text-white shadow-md shadow-[#4F46E5]/25 disabled:opacity-50"
               >
                 {loading ? "Sending OTP..." : "Send OTP"}

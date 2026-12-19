@@ -1,13 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getNeonSql } from "@/lib/db";
+import { checkRateLimit, getClientIp, requireRole } from "@/lib/security";
 import { getStore } from "@/lib/store";
 
 export async function GET() {
+  const admin = await requireRole(["ADMIN"]);
+  if (!admin) {
+    return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+  }
   const store = getStore();
   return NextResponse.json({ sosAlerts: store.sosAlerts });
 }
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`sos:${ip}`, 3, 5 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `SOS rate limit active. Retry in ${rl.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
   const body = await req.json();
   const store = getStore();
 
@@ -40,6 +53,10 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  const admin = await requireRole(["ADMIN"]);
+  if (!admin) {
+    return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+  }
   const body = await req.json();
   const store = getStore();
   const alert = store.sosAlerts.find((s) => s.id === body.id);

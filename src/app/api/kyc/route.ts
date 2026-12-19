@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyKycWithProvider } from "@/lib/integrations";
+import { requireRole } from "@/lib/security";
 import { getStore } from "@/lib/store";
 
 export async function GET() {
+  const admin = await requireRole(["ADMIN"]);
+  if (!admin) {
+    return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+  }
   const store = getStore();
   return NextResponse.json({ kycQueue: store.kycQueue });
 }
@@ -44,6 +49,10 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  const admin = await requireRole(["ADMIN"]);
+  if (!admin) {
+    return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+  }
   const body = await req.json();
   const store = getStore();
   const { id, status, reviewNote } = body;

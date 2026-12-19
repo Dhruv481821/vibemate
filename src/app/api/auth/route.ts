@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { isAdult, SessionRole, signSession, verifySession } from "@/lib/auth";
 import { sendSmsOtp } from "@/lib/integrations";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 import { getStore } from "@/lib/store";
 
 const COOKIE_NAME = "vibemate_session";
@@ -18,6 +19,15 @@ export async function POST(req: NextRequest) {
   const store = getStore();
 
   if (body.action === "send-otp") {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`otp:${ip}`, 5, 10 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: `Too many OTP requests. Retry in ${rl.retryAfterSec}s.` },
+        { status: 429 }
+      );
+    }
+
     const phone = String(body.phone || "").trim();
     if (!/^[6-9]\d{9}$/.test(phone)) {
       return NextResponse.json(
@@ -44,7 +54,8 @@ export async function POST(req: NextRequest) {
     const otp = String(body.otp || "").trim();
     const name = String(body.name || "VibeMate User").trim();
     const dob = String(body.dob || "1999-01-01").trim();
-    const role = (body.role as SessionRole) || "GUEST";
+    const role: SessionRole =
+      body.role === "COMPANION" ? "COMPANION" : "GUEST";
 
     if (!isAdult(dob)) {
       return NextResponse.json(
@@ -68,7 +79,7 @@ export async function POST(req: NextRequest) {
       phone: `+91 ${phone}`,
       name,
       role,
-      kycStatus: role === "ADMIN" ? "VERIFIED" : "PENDING",
+      kycStatus: "PENDING",
     });
 
     const res = NextResponse.json({

@@ -18,6 +18,21 @@ export async function POST(req: NextRequest) {
   }
 
   const hours = Number(body.hours || 2);
+  if (![2, 3, 4, 6].includes(hours)) {
+    return NextResponse.json(
+      { error: "Invalid duration. Allowed: 2, 3, 4, or 6 hours." },
+      { status: 400 }
+    );
+  }
+
+  const requestedSpot = String(body.spot || companion.publicSpots[0]);
+  if (!companion.publicSpots.includes(requestedSpot)) {
+    return NextResponse.json(
+      { error: "Meetup spot must be an approved public venue." },
+      { status: 400 }
+    );
+  }
+
   const companionFee = companion.hourlyRate * hours;
   // 20% platform commission + safety escrow structure
   const platformFee = Math.round(companionFee * 0.2);

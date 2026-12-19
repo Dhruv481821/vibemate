@@ -23,8 +23,17 @@ export default function AdminDashboardPage() {
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [users, setUsers] = useState<UserModerationRecord[]>([]);
   const [services, setServices] = useState<{ name: string; configured: boolean }[]>([]);
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [passcode, setPasscode] = useState("");
+  const [loginError, setLoginError] = useState("");
 
   const loadAll = async () => {
+    const authRes = await fetch("/api/auth").then((r) => r.json());
+    if (authRes?.session?.role !== "ADMIN") {
+      setIsAdmin(false);
+      return;
+    }
+    setIsAdmin(true);
     const [k, s, b, u, h] = await Promise.all([
       fetch("/api/kyc").then((r) => r.json()),
       fetch("/api/sos").then((r) => r.json()),
@@ -42,6 +51,22 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     loadAll();
   }, []);
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError("");
+    const res = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ passcode }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setLoginError(data.error || "Invalid passcode");
+      return;
+    }
+    loadAll();
+  };
 
   const handleKyc = async (id: string, status: "VERIFIED" | "REJECTED") => {
     await fetch("/api/kyc", {
@@ -76,6 +101,47 @@ export default function AdminDashboardPage() {
   const pendingKycCount = kycQueue.filter((k) => k.status === "UNDER_REVIEW").length;
   const activeSosCount = sosAlerts.filter((s) => s.status === "ACTIVE").length;
   const totalEscrow = bookings.reduce((acc, b) => acc + b.totalAmount, 0);
+
+  if (isAdmin === false) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F8FA] px-4">
+        <div className="w-full max-w-sm rounded-3xl border border-[#0F172A]/8 bg-white p-6 shadow-sm">
+          <VibeMateLogo size="sm" />
+          <h1 className="mt-4 text-lg font-bold text-[#0F172A]">
+            Admin & Safety Ops Login
+          </h1>
+          <p className="mt-1 text-xs text-[#475569]">
+            Protected route. Enter your Admin passcode (demo:{" "}
+            <code className="rounded bg-[#EEF1F6] px-1.5 py-0.5 font-semibold">
+              vibemate-admin-2026
+            </code>
+            ).
+          </p>
+          {loginError && (
+            <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+              {loginError}
+            </p>
+          )}
+          <form onSubmit={handleAdminLogin} className="mt-4 space-y-3">
+            <input
+              type="password"
+              required
+              value={passcode}
+              onChange={(e) => setPasscode(e.target.value)}
+              placeholder="Admin Passcode"
+              className="w-full rounded-2xl border border-[#0F172A]/10 px-3.5 py-2.5 text-xs outline-none focus:border-[#4F46E5]"
+            />
+            <button
+              type="submit"
+              className="w-full rounded-2xl bg-[#0F172A] py-3 text-xs font-semibold text-white"
+            >
+              Unlock Admin Dashboard
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] px-4 py-6">

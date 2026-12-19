@@ -1,12 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireRole } from "@/lib/security";
 import { getStore } from "@/lib/store";
 
 export async function GET() {
+  const admin = await requireRole(["ADMIN"]);
+  if (!admin) {
+    return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+  }
   const store = getStore();
   return NextResponse.json({ users: store.users });
 }
 
 export async function PATCH(req: NextRequest) {
+  const admin = await requireRole(["ADMIN"]);
+  if (!admin) {
+    return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+  }
   const body = await req.json();
   const store = getStore();
   const { userId, action } = body;

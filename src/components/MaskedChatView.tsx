@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Shield, Send, Lock } from "lucide-react";
 import { ChatMessage, COMPANIONS } from "@/data/companions";
@@ -18,12 +18,34 @@ export function MaskedChatView({ chats, onSendMessage }: MaskedChatViewProps) {
   );
   const [draft, setDraft] = useState("");
   const [maskNotice, setMaskNotice] = useState(false);
+  const [syncedMessages, setSyncedMessages] = useState<ChatMessage[] | null>(null);
 
   const selectedCompanion =
     COMPANIONS.find((c) => c.id === selectedId) ?? COMPANIONS[0];
-  const messages = chats[selectedId] ?? [];
+  const messages = syncedMessages ?? chats[selectedId] ?? [];
 
-  const handleSend = (e: React.FormEvent) => {
+  useEffect(() => {
+    let active = true;
+    const sync = async () => {
+      try {
+        const res = await fetch(`/api/chat?companionId=${selectedId}`);
+        const data = await res.json();
+        if (active && Array.isArray(data.messages)) {
+          setSyncedMessages(data.messages);
+        }
+      } catch {
+        // Ignore transient sync error
+      }
+    };
+    sync();
+    const timer = setInterval(sync, 3000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [selectedId]);
+
+  const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = draft.trim();
     if (!trimmed) return;
@@ -34,13 +56,22 @@ export function MaskedChatView({ chats, onSendMessage }: MaskedChatViewProps) {
       setTimeout(() => setMaskNotice(false), 3500);
     }
 
-    onSendMessage(selectedId, {
+    const msg: ChatMessage = {
       id: `msg-${Date.now()}`,
       sender: "user",
       text: masked,
       time: "Just now",
-    });
+    };
+
+    onSendMessage(selectedId, msg);
+    setSyncedMessages((prev) => [...(prev ?? messages), msg]);
     setDraft("");
+
+    fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ companionId: selectedId, text: trimmed }),
+    }).catch(() => {});
   };
 
   return (

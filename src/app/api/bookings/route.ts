@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getNeonSql } from "@/lib/db";
 import { createEscrowOrder } from "@/lib/integrations";
 import { getStore } from "@/lib/store";
 
@@ -46,6 +47,19 @@ export async function POST(req: NextRequest) {
   };
 
   store.bookings.unshift(booking);
+
+  const sql = getNeonSql();
+  if (sql) {
+    try {
+      await sql`
+        INSERT INTO vm_bookings (id, companion_id, companion_name, spot, date_label, time_slot, hours, total_amount, status, otp_code, checked_in)
+        VALUES (${booking.id}, ${booking.companionId}, ${booking.companionName}, ${booking.spot}, ${booking.dateLabel}, ${booking.timeSlot}, ${booking.hours}, ${booking.totalAmount}, ${booking.status}, ${booking.otpCode}, ${booking.checkedIn})
+      `;
+    } catch {
+      // Non-blocking fallback
+    }
+  }
+
   return NextResponse.json({ ok: true, booking, escrow });
 }
 
@@ -67,6 +81,19 @@ export async function PATCH(req: NextRequest) {
   } else if (action === "reject") {
     store.bookings = store.bookings.filter((b) => b.id !== id);
     return NextResponse.json({ ok: true, refunded: true, id });
+  }
+
+  const sql = getNeonSql();
+  if (sql) {
+    try {
+      await sql`
+        UPDATE vm_bookings
+        SET status = ${booking.status}, checked_in = ${booking.checkedIn}
+        WHERE id = ${booking.id}
+      `;
+    } catch {
+      // Non-blocking fallback
+    }
   }
 
   return NextResponse.json({ ok: true, booking });

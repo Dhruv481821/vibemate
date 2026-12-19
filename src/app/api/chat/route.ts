@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { broadcastChatMessage } from "@/lib/realtime";
 import { getStore } from "@/lib/store";
 import { maskSensitiveText } from "@/lib/utils";
 
@@ -31,5 +32,11 @@ export async function POST(req: NextRequest) {
   };
 
   store.chats[companionId] = [...(store.chats[companionId] ?? []), message];
-  return NextResponse.json({ ok: true, message, didMask });
+  const realtime = await broadcastChatMessage(
+    `chat-${companionId}`,
+    "new-message",
+    message
+  );
+
+  return NextResponse.json({ ok: true, message, didMask, realtime });
 }

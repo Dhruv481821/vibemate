@@ -22,18 +22,21 @@ export default function AdminDashboardPage() {
   const [sosAlerts, setSosAlerts] = useState<SosRecord[]>([]);
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [users, setUsers] = useState<UserModerationRecord[]>([]);
+  const [services, setServices] = useState<{ name: string; configured: boolean }[]>([]);
 
   const loadAll = async () => {
-    const [k, s, b, u] = await Promise.all([
+    const [k, s, b, u, h] = await Promise.all([
       fetch("/api/kyc").then((r) => r.json()),
       fetch("/api/sos").then((r) => r.json()),
       fetch("/api/bookings").then((r) => r.json()),
       fetch("/api/admin/moderation").then((r) => r.json()),
+      fetch("/api/health").then((r) => r.json()),
     ]);
     setKycQueue(k.kycQueue ?? []);
     setSosAlerts(s.sosAlerts ?? []);
     setBookings(b.bookings ?? []);
     setUsers(u.users ?? []);
+    setServices(h.services ?? []);
   };
 
   useEffect(() => {
@@ -290,6 +293,31 @@ export default function AdminDashboardPage() {
                     </button>
                   )}
                 </div>
+              </div>
+            ))}
+          </div>
+        </section>
+        {/* Integration & Database Health */}
+        <section className="rounded-3xl border border-[#0F172A]/8 bg-white p-5">
+          <h2 className="text-sm font-bold text-[#0F172A]">
+            Production Infrastructure & API Keys Status
+          </h2>
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {services.map((svc) => (
+              <div
+                key={svc.name}
+                className="flex items-center justify-between rounded-2xl bg-[#F7F8FA] px-3.5 py-2.5 text-xs"
+              >
+                <span className="font-semibold text-[#0F172A]">{svc.name}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    svc.configured
+                      ? "bg-[#E6F7F5] text-[#0D9488]"
+                      : "bg-[#EEF2FF] text-[#4F46E5]"
+                  }`}
+                >
+                  {svc.configured ? "LIVE" : "SANDBOX"}
+                </span>
               </div>
             ))}
           </div>

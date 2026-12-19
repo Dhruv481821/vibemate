@@ -117,6 +117,10 @@ export default function VibeMateApp() {
     );
   };
 
+  const handleCancelBooking = (bookingId: string) => {
+    setBookings((prev) => prev.filter((b) => b.id !== bookingId));
+  };
+
   const handleSendMessage = (companionId: string, msg: ChatMessage) => {
     setChats((prev) => ({
       ...prev,
@@ -294,6 +298,7 @@ export default function VibeMateApp() {
                 bookings={bookings}
                 onCheckIn={handleCheckIn}
                 onComplete={handleCompleteBooking}
+                onCancel={handleCancelBooking}
               />
             )}
 

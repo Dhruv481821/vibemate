@@ -9,6 +9,8 @@ import {
   Clock,
   KeyRound,
   PhoneCall,
+  Star,
+  XCircle,
 } from "lucide-react";
 import { BookingItem } from "@/data/companions";
 import { formatINR } from "@/lib/utils";
@@ -17,16 +19,22 @@ interface BookingsAndSafetyViewProps {
   bookings: BookingItem[];
   onCheckIn: (bookingId: string) => void;
   onComplete: (bookingId: string) => void;
+  onCancel?: (bookingId: string) => void;
 }
 
 export function BookingsAndSafetyView({
   bookings,
   onCheckIn,
   onComplete,
+  onCancel,
 }: BookingsAndSafetyViewProps) {
   const [sosTriggered, setSosTriggered] = useState(false);
   const [holdProgress, setHoldProgress] = useState(0);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewedIds, setReviewedIds] = useState<Record<string, boolean>>({});
   const holdIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const getDeviceCoords = (): Promise<string> =>
@@ -50,6 +58,39 @@ export function BookingsAndSafetyView({
     const coords = await getDeviceCoords();
     setGpsStatus(`Venue GPS locked: ${coords}`);
     onCheckIn(bookingId);
+  };
+
+  const handleCancelBooking = async (booking: BookingItem) => {
+    const res = await fetch("/api/bookings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: booking.id, action: "cancel", hoursBefore: 24 }),
+    });
+    const data = await res.json();
+    setGpsStatus(
+      `Booking #${booking.id} cancelled • ${data.refundPct ?? 100}% Refund (${formatINR(
+        data.refundAmount ?? booking.totalAmount
+      )}) initiated.`
+    );
+    onCancel?.(booking.id);
+  };
+
+  const handleSubmitReview = async (booking: BookingItem) => {
+    if (!reviewComment.trim()) return;
+    await fetch("/api/reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        companionId: booking.companionId,
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+        tag: "Verified Meetup",
+      }),
+    });
+    setReviewedIds((prev) => ({ ...prev, [booking.id]: true }));
+    setReviewingId(null);
+    setReviewComment("");
+    setGpsStatus(`Thanks! Your ${reviewRating}★ review for ${booking.companionName} is saved.`);
   };
 
   const startHold = () => {
@@ -236,30 +277,97 @@ export function BookingsAndSafetyView({
                 </div>
 
                 {booking.status !== "completed" ? (
-                  booking.checkedIn ? (
-                    <motion.button
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => onComplete(booking.id)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-3.5 py-2 text-xs font-semibold text-white"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      End Meetup & Release Escrow
-                    </motion.button>
-                  ) : (
-                    <motion.button
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => handleVerifiedCheckIn(booking.id)}
-                      className="rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white"
-                    >
-                      Verify OTP & GPS Check-In
-                    </motion.button>
-                  )
+                  <div className="flex flex-wrap items-center gap-2">
+                    {booking.status === "upcoming" && (
+                      <motion.button
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => handleCancelBooking(booking)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700"
+                      >
+                        <XCircle className="h-3.5 w-3.5" />
+                        Cancel (100% Refund)
+                      </motion.button>
+                    )}
+                    {booking.checkedIn ? (
+                      <motion.button
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => onComplete(booking.id)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#0D9488] px-3.5 py-2 text-xs font-semibold text-white"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        End Meetup & Release Escrow
+                      </motion.button>
+                    ) : (
+                      <motion.button
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => handleVerifiedCheckIn(booking.id)}
+                        className="rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white"
+                      >
+                        Verify OTP & GPS Check-In
+                      </motion.button>
+                    )}
+                  </div>
                 ) : (
-                  <span className="text-xs font-semibold text-[#0D9488]">
-                    Completed • {formatINR(booking.totalAmount)}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-[#0D9488]">
+                      Completed • {formatINR(booking.totalAmount)}
+                    </span>
+                    {!reviewedIds[booking.id] && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setReviewingId(reviewingId === booking.id ? null : booking.id)
+                        }
+                        className="rounded-xl bg-[#EEF2FF] px-3 py-1.5 text-xs font-semibold text-[#4F46E5]"
+                      >
+                        Rate Meetup
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
+
+              {reviewingId === booking.id && (
+                <div className="mt-3 space-y-2.5 rounded-2xl bg-[#F7F8FA] p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-[#0F172A]">
+                      Two-Way Safety & Vibe Rating
+                    </span>
+                    <div className="flex gap-1">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setReviewRating(star)}
+                          aria-label={`Rate ${star} stars`}
+                        >
+                          <Star
+                            className={`h-4 w-4 ${
+                              star <= reviewRating
+                                ? "fill-[#4F46E5] text-[#4F46E5]"
+                                : "text-[#CBD5E1]"
+                            }`}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                    placeholder="Share respectful, honest feedback..."
+                    className="w-full rounded-xl border border-[#0F172A]/10 bg-white px-3 py-2 text-xs outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleSubmitReview(booking)}
+                    className="w-full rounded-xl bg-[#4F46E5] py-2 text-xs font-semibold text-white"
+                  >
+                    Submit Verified Review
+                  </button>
+                </div>
+              )}
             </motion.div>
           ))}
         </div>

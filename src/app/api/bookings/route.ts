@@ -96,6 +96,18 @@ export async function PATCH(req: NextRequest) {
   } else if (action === "reject") {
     store.bookings = store.bookings.filter((b) => b.id !== id);
     return NextResponse.json({ ok: true, refunded: true, id });
+  } else if (action === "cancel") {
+    const hoursBefore = Number(body.hoursBefore ?? 24);
+    const refundPct = hoursBefore >= 24 ? 100 : hoursBefore >= 6 ? 50 : 0;
+    const refundAmount = Math.round((booking.totalAmount * refundPct) / 100);
+    store.bookings = store.bookings.filter((b) => b.id !== id);
+    return NextResponse.json({
+      ok: true,
+      cancelled: true,
+      id,
+      refundPct,
+      refundAmount,
+    });
   }
 
   const sql = getNeonSql();

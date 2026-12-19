@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+
+const BASE = process.env.BASE_URL || "http://127.0.0.1:3010";
+
+async function run() {
+  console.log(`Running VibeMate smoke tests against ${BASE}...`);
+
+  // 1. Health endpoint
+  const health = await fetch(`${BASE}/api/health`).then((r) => r.json());
+  assert.ok(Array.isArray(health.services) && health.services.length >= 6, "Health services missing");
+  console.log("PASS 1: /api/health");
+
+  // 2. Strict booking validation (invalid hours & private spot)
+  const badHours = await fetch(`${BASE}/api/bookings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ companionId: "aarav-blr", hours: 1 }),
+  });
+  assert.equal(badHours.status, 400, "Should reject invalid duration");
+
+  const badSpot = await fetch(`${BASE}/api/bookings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      companionId: "aarav-blr",
+      hours: 2,
+      spot: "Private Hotel Room",
+    }),
+  });
+  assert.equal(badSpot.status, 400, "Should reject unapproved private spot");
+  console.log("PASS 2: Strict booking duration & public-spot validation");
+
+  // 3. Valid booking + 100% cancellation refund
+  const createdRes = await fetch(`${BASE}/api/bookings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      companionId: "aarav-blr",
+      hours: 2,
+      spot: "Third Wave Coffee, 100ft Rd",
+    }),
+  });
+  assert.equal(createdRes.status, 200);
+  const created = await createdRes.json();
+  const cancelRes = await fetch(`${BASE}/api/bookings`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: created.booking.id, action: "cancel", hoursBefore: 24 }),
+  }).then((r) => r.json());
+  assert.equal(cancelRes.refundPct, 100, "24h+ cancel should give 100% refund");
+  console.log("PASS 3: Escrow booking + 24h cancellation refund");
+
+  // 4. Server-side chat masking
+  const chatRes = await fetch(`${BASE}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      companionId: "aarav-blr",
+      text: "Call me on 9876543210 or @myinsta",
+    }),
+  }).then((r) => r.json());
+  assert.equal(chatRes.didMask, true);
+  assert.ok(chatRes.message.text.includes("[masked-number]"));
+  assert.ok(chatRes.message.text.includes("[masked-handle]"));
+  console.log("PASS 4: Server-side phone & @handle masking");
+
+  // 5. Admin guard (403 without cookie, 200 with Admin login cookie)
+  const unauthAdmin = await fetch(`${BASE}/api/admin/moderation`);
+  assert.equal(unauthAdmin.status, 403, "Unauthenticated admin call must return 403");
+
+  const loginRes = await fetch(`${BASE}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ passcode: "vibemate-admin-2026" }),
+  });
+  assert.equal(loginRes.status, 200);
+  const cookie = loginRes.headers.get("set-cookie");
+  assert.ok(cookie, "Admin login should set session cookie");
+
+  const authAdmin = await fetch(`${BASE}/api/admin/moderation`, {
+    headers: { cookie: cookie.split(";")[0] },
+  });
+  assert.equal(authAdmin.status, 200, "Authenticated admin call must succeed");
+  console.log("PASS 5: Admin role guard & session login");
+
+  // 6. Two-way review submission
+  const revRes = await fetch(`${BASE}/api/reviews`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      companionId: "aarav-blr",
+      rating: 5,
+      comment: "Punctual and respectful!",
+    }),
+  }).then((r) => r.json());
+  assert.equal(revRes.ok, true);
+  console.log("PASS 6: Two-way review submission");
+
+  console.log("\nAll 6 VibeMate smoke tests PASSED.");
+}
+
+run().catch((err) => {
+  console.error("Smoke test failed:", err);
+  process.exit(1);
+});

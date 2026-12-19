@@ -1,4 +1,4 @@
--- VibeMate Production PostgreSQL DDL (Run in Neon SQL Editor)
+-- VibeMate Complete Production PostgreSQL DDL
 
 CREATE TABLE IF NOT EXISTS vm_bookings (
   id TEXT PRIMARY KEY,
@@ -24,4 +24,45 @@ CREATE TABLE IF NOT EXISTS vm_sos_alerts (
   coords TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'ACTIVE',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS vm_kyc_queue (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  user_name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  role TEXT NOT NULL,
+  id_type TEXT NOT NULL,
+  id_last_four TEXT NOT NULL,
+  city TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'UNDER_REVIEW',
+  review_note TEXT,
+  submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS vm_chat_messages (
+  id TEXT PRIMARY KEY,
+  companion_id TEXT NOT NULL,
+  sender TEXT NOT NULL,
+  text TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS vm_reviews (
+  id TEXT PRIMARY KEY,
+  companion_id TEXT NOT NULL,
+  author TEXT NOT NULL,
+  rating INT NOT NULL,
+  tag TEXT NOT NULL,
+  comment TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS vm_moderation_users (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  role TEXT NOT NULL,
+  strikes INT NOT NULL DEFAULT 0,
+  is_banned BOOLEAN NOT NULL DEFAULT FALSE
 );

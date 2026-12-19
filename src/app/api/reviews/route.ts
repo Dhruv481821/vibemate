@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ensureNeonTables } from "@/lib/db";
 import { getStore } from "@/lib/store";
 
 export async function POST(req: NextRequest) {
@@ -38,6 +39,18 @@ export async function POST(req: NextRequest) {
   companion.rating = Number(
     ((prevTotal + rating) / companion.reviewCount).toFixed(2)
   );
+
+  const sql = await ensureNeonTables();
+  if (sql) {
+    try {
+      await sql`
+        INSERT INTO vm_reviews (id, companion_id, author, rating, tag, comment)
+        VALUES (${newReview.id}, ${companionId}, ${author}, ${rating}, ${tag}, ${comment})
+      `;
+    } catch {
+      // Non-blocking fallback
+    }
+  }
 
   return NextResponse.json({ ok: true, review: newReview, companion });
 }

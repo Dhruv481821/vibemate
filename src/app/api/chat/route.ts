@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ensureNeonTables } from "@/lib/db";
 import { broadcastChatMessage } from "@/lib/realtime";
 import { getStore } from "@/lib/store";
 import { maskSensitiveText } from "@/lib/utils";
@@ -32,6 +33,19 @@ export async function POST(req: NextRequest) {
   };
 
   store.chats[companionId] = [...(store.chats[companionId] ?? []), message];
+
+  const sql = await ensureNeonTables();
+  if (sql) {
+    try {
+      await sql`
+        INSERT INTO vm_chat_messages (id, companion_id, sender, text)
+        VALUES (${message.id}, ${companionId}, ${message.sender}, ${message.text})
+      `;
+    } catch {
+      // Non-blocking fallback
+    }
+  }
+
   const realtime = await broadcastChatMessage(
     `chat-${companionId}`,
     "new-message",

@@ -209,12 +209,11 @@ export default function VibeMateApp() {
             borderRadius: bookingTarget ? "24px" : "0px",
           }}
           transition={{ type: "spring", damping: 28, stiffness: 280 }}
-          className="mx-auto min-h-screen max-w-2xl origin-top bg-[#F7F8FA]"
+          className="mx-auto min-h-screen w-full max-w-6xl origin-top bg-[#F7F8FA]"
         >
-          {/* Effect 4: Clean 3-Part Frosted Glass Navbar ([+] — VibeMate — [Hide]) */}
-          <header className="sticky top-0 z-30 border-b border-[#0F172A]/8 bg-[#F7F8FA]/85 px-4 py-3 backdrop-blur-xl">
+          {/* Mobile App Navbar (< 768px): [+] — VibeMate — [Hide / ≡] */}
+          <header className="sticky top-0 z-30 border-b border-[#0F172A]/8 bg-[#F7F8FA]/85 px-4 py-3 backdrop-blur-xl md:hidden">
             <div className="grid grid-cols-3 items-center">
-              {/* Left: + Icon */}
               <div className="flex justify-start">
                 <Link
                   href="/become-companion"
@@ -225,14 +224,12 @@ export default function VibeMateApp() {
                 </Link>
               </div>
 
-              {/* Center: Clean App Name Only (No Logo Icon) */}
               <div className="flex justify-center">
                 <span className="text-lg font-bold tracking-tight text-[#0F172A]">
                   Vibe<span className="text-[#4F46E5]">Mate</span>
                 </span>
               </div>
 
-              {/* Right: Show 3-line Menu (≡) on Profile tab, Hide (Eye) on other tabs */}
               <div className="flex justify-end">
                 {activeTab === "safety" ? (
                   <Link
@@ -266,8 +263,79 @@ export default function VibeMateApp() {
             </div>
           </header>
 
+          {/* Desktop Website Header (>= 768px): Full Professional Navigation */}
+          <header className="sticky top-0 z-30 hidden border-b border-[#0F172A]/8 bg-[#F7F8FA]/90 px-6 py-3.5 backdrop-blur-xl md:block">
+            <div className="flex items-center justify-between gap-6">
+              <VibeMateLogo size="sm" showTagline />
+
+              <nav aria-label="Desktop navigation" className="flex items-center gap-1">
+                {[
+                  { id: "explore" as TabId, label: "Explore" },
+                  { id: "search" as TabId, label: "Search" },
+                  { id: "bookings" as TabId, label: "Meetups" },
+                  { id: "chat" as TabId, label: "Messages" },
+                  { id: "safety" as TabId, label: "Profile" },
+                ].map((nav) => {
+                  const isActive = activeTab === nav.id;
+                  return (
+                    <button
+                      key={nav.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(nav.id);
+                        if (nav.id === "search") {
+                          setTimeout(() => searchInputRef.current?.focus(), 60);
+                        }
+                      }}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                        isActive
+                          ? "bg-[#0F172A] text-white"
+                          : "text-[#475569] hover:bg-white hover:text-[#0F172A]"
+                      }`}
+                    >
+                      {nav.label}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <div className="flex items-center gap-2.5">
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.94 }}
+                  onClick={() => setPrivacyMode((p) => !p)}
+                  aria-label="Toggle Discreet Privacy Mode"
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                    privacyMode
+                      ? "border-[#0D9488] bg-[#0D9488] text-white"
+                      : "border-[#0F172A]/12 bg-white text-[#0F172A] hover:border-[#4F46E5]/35"
+                  }`}
+                >
+                  {privacyMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  {privacyMode ? "Hidden" : "Discreet"}
+                </motion.button>
+
+                <Link
+                  href="/become-companion"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#4F46E5] px-4 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#4338CA]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Create Profile
+                </Link>
+
+                <Link
+                  href="/settings"
+                  aria-label="Settings and Activity"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#0F172A]/12 bg-white text-[#0F172A] hover:border-[#4F46E5]/35"
+                >
+                  <Menu className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </header>
+
           {/* Main Content */}
-          <main className="px-4 pt-4">
+          <main className="px-4 pt-4 md:px-6 md:pt-6">
             {activeTab === "search" && (
               <div className="space-y-4 pb-28">
                 {/* Dedicated Search Page: Search Input + City Filter */}
@@ -316,12 +384,13 @@ export default function VibeMateApp() {
 
                 {/* Companion Results */}
                 {isLoadingFilter ? (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <CompanionCardSkeleton />
                     <CompanionCardSkeleton />
                     <CompanionCardSkeleton />
                   </div>
                 ) : filteredCompanions.length > 0 ? (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {filteredCompanions.map((companion) => (
                       <CompanionCard
                         key={companion.id}
@@ -349,7 +418,40 @@ export default function VibeMateApp() {
             )}
 
             {activeTab === "explore" && (
-              <div className="space-y-4 pb-28">
+              <div className="space-y-5 pb-28 md:pb-12">
+                {/* Desktop Website Editorial Header Banner (Hidden on Mobile App) */}
+                <div className="hidden items-center justify-between gap-6 rounded-3xl border border-[#0F172A]/8 bg-gradient-to-r from-white via-[#F8FAFC] to-[#EEF2FF] p-6 shadow-2xs md:flex">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F7F5] px-3 py-1 text-[11px] font-semibold text-[#0D9488]">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      100% Platonic • 18+ KYC Verified • Public Venues Only
+                    </span>
+                    <h1 className="mt-2.5 font-serif text-2xl font-bold tracking-tight text-[#0F172A]">
+                      Verified Platonic Companionship in India
+                    </h1>
+                    <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#475569]">
+                      Discover background-verified companions for coffee, cinema, events, and city walks — protected by escrow payments and live SOS safety.
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("search")}
+                      className="inline-flex items-center gap-1.5 rounded-2xl border border-[#0F172A]/12 bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A] hover:border-[#4F46E5]/35"
+                    >
+                      <Search className="h-3.5 w-3.5 text-[#4F46E5]" />
+                      Search by City
+                    </button>
+                    <Link
+                      href="/become-companion"
+                      className="inline-flex items-center gap-1.5 rounded-2xl bg-[#4F46E5] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#4338CA]"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      Create Profile
+                    </Link>
+                  </div>
+                </div>
+
                 {/* Effect 5: Sliding Liquid Pill Indicator (Category Filter) */}
                 <div className="flex flex-wrap gap-1.5 py-1">
                   {CATEGORIES.map((cat) => {
@@ -384,12 +486,13 @@ export default function VibeMateApp() {
 
                 {/* Companion Grid with Effect 12 Warm Skeleton Shimmer */}
                 {isLoadingFilter ? (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <CompanionCardSkeleton />
                     <CompanionCardSkeleton />
                     <CompanionCardSkeleton />
                   </div>
                 ) : filteredCompanions.length > 0 ? (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {filteredCompanions.map((companion) => (
                       <CompanionCard
                         key={companion.id}
@@ -414,33 +517,43 @@ export default function VibeMateApp() {
                   </div>
                 )}
 
-                {/* Minimal Footer */}
-                <footer className="space-y-2 rounded-2xl border border-[#0F172A]/8 bg-white/90 p-3.5 text-center text-[11px] text-[#475569]">
-                  <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 font-semibold text-[#4F46E5]">
-                    <Link href="/legal#privacy" className="hover:underline">Privacy</Link>
-                    <Link href="/legal#terms" className="hover:underline">Terms</Link>
-                    <Link href="/legal#refund-policy" className="hover:underline">Refunds</Link>
-                    <Link href="/contact" className="hover:underline">Contact</Link>
+                {/* Responsive Footer: Compact on Mobile, Multi-Column Website Footer on Desktop */}
+                <footer className="rounded-3xl border border-[#0F172A]/8 bg-white/95 p-5 text-[11px] text-[#475569]">
+                  <div className="grid grid-cols-1 gap-5 text-center md:grid-cols-3 md:text-left">
+                    <div className="space-y-1.5">
+                      <p className="text-sm font-bold text-[#0F172A]">
+                        Vibe<span className="text-[#4F46E5]">Mate</span>
+                      </p>
+                      <p className="text-xs leading-relaxed">
+                        ID-verified platonic companionship &amp; social partner platform. Public meetups only.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 font-semibold text-[#4F46E5] md:flex-col md:justify-start">
+                      <Link href="/legal#privacy" className="hover:underline">Privacy Policy</Link>
+                      <Link href="/legal#terms" className="hover:underline">Terms &amp; Conditions</Link>
+                      <Link href="/legal#refund-policy" className="hover:underline">Refund Policy</Link>
+                      <Link href="/contact" className="hover:underline">Contact Us</Link>
+                    </div>
+                    <div className="flex flex-col items-center gap-1.5 text-[#0F172A] md:items-start">
+                      <a
+                        href="tel:+918045681200"
+                        className="inline-flex items-center gap-1.5 font-medium hover:text-[#4F46E5]"
+                      >
+                        <Phone className="h-3.5 w-3.5 text-[#0D9488]" />
+                        +91 80 4568 1200
+                      </a>
+                      <a
+                        href="mailto:support@vibemate.in"
+                        className="inline-flex items-center gap-1.5 font-medium hover:text-[#4F46E5]"
+                      >
+                        <Mail className="h-3.5 w-3.5 text-[#4F46E5]" />
+                        support@vibemate.in
+                      </a>
+                      <p className="pt-1 text-[10px] text-[#475569]">
+                        © 2026 VibeMate India. All rights reserved.
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[#0F172A]">
-                    <a
-                      href="tel:+918045681200"
-                      className="inline-flex items-center gap-1 font-medium hover:text-[#4F46E5]"
-                    >
-                      <Phone className="h-3 w-3 text-[#0D9488]" />
-                      +91 80 4568 1200
-                    </a>
-                    <a
-                      href="mailto:support@vibemate.in"
-                      className="inline-flex items-center gap-1 font-medium hover:text-[#4F46E5]"
-                    >
-                      <Mail className="h-3 w-3 text-[#4F46E5]" />
-                      support@vibemate.in
-                    </a>
-                  </div>
-                  <p className="text-[10px] text-[#475569]">
-                    © 2026 VibeMate India.
-                  </p>
                 </footer>
               </div>
             )}
@@ -481,8 +594,8 @@ export default function VibeMateApp() {
             )}
           </main>
 
-          {/* Effect 4 + Effect 5: Frosted Glass Sticky Bottom Navigation with Sliding Pill */}
-          <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-2xl border-t border-[#0F172A]/8 bg-[#F7F8FA]/85 px-4 py-2 backdrop-blur-xl">
+          {/* Mobile App Bottom Navigation (Hidden on Desktop Browsers) */}
+          <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#0F172A]/8 bg-[#F7F8FA]/85 px-4 py-2 backdrop-blur-xl md:hidden">
             <div className="flex items-center justify-around">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;

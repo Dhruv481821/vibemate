@@ -77,7 +77,11 @@ export default function VibeMateApp() {
   const [bookingTarget, setBookingTarget] = useState<Companion | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
-  const [currentUser, setCurrentUser] = useState<{ name: string; phone: string } | null>(null);
+  const [currentUser, setCurrentUser] = useState<{
+    name: string;
+    phone: string;
+    role?: string;
+  } | null>(null);
   const [userAvatar, setUserAvatar] = useState<string | null>(null);
   const [bookings, setBookings] = useState<BookingItem[]>(INITIAL_BOOKINGS);
   const [chats, setChats] = useState<Record<string, ChatMessage[]>>(INITIAL_CHATS);
@@ -93,7 +97,11 @@ export default function VibeMateApp() {
       .then((r) => r.json())
       .then((d) => {
         if (d.session?.userId) {
-          setCurrentUser({ name: d.session.name, phone: d.session.phone });
+          setCurrentUser({
+            name: d.session.name,
+            phone: d.session.phone,
+            role: d.session.role,
+          });
           if (d.session.avatar) {
             setUserAvatar((prev) => prev || d.session.avatar);
           }

@@ -41,11 +41,17 @@ export async function GET(req: NextRequest) {
       picture?: string;
     };
 
+    const headAdminEmail = (
+      process.env.HEAD_ADMIN_EMAIL || "sharmadhruv2403@gmail.com"
+    ).toLowerCase();
+    const isHeadAdmin =
+      (googleUser.email || "").toLowerCase() === headAdminEmail;
+
     const token = signSession({
       userId: `google-${googleUser.id || Date.now()}`,
       phone: googleUser.email || "Google Verified",
       name: googleUser.name || "VibeMate Member",
-      role: "GUEST",
+      role: isHeadAdmin ? "ADMIN" : "GUEST",
       kycStatus: "VERIFIED",
       avatar: googleUser.picture,
     });

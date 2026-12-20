@@ -165,7 +165,7 @@ export default function AdminDashboardPage() {
             </Link>
             <VibeMateLogo size="sm" />
             <span className="rounded-full bg-[#0F172A] px-2.5 py-1 text-[11px] font-semibold text-white">
-              Admin & Safety Ops
+              Head Admin • Safety Ops
             </span>
           </div>
         </div>

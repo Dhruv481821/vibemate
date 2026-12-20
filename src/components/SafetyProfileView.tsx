@@ -22,7 +22,7 @@ interface SafetyProfileViewProps {
   onToggleDiscreetNotifications: () => void;
   vibePassActive?: boolean;
   onToggleVibePass?: () => void;
-  currentUser?: { name: string; phone: string } | null;
+  currentUser?: { name: string; phone: string; role?: string } | null;
   userAvatar?: string | null;
   onUpdateAvatar?: (dataUrl: string) => void;
   onOpenAuth?: () => void;
@@ -111,7 +111,7 @@ export function SafetyProfileView({
             <div className="flex items-center gap-2">
               <span className="verified-shimmer inline-flex items-center gap-1 rounded-full bg-[#0D9488] px-2.5 py-1 text-[11px] font-semibold text-white">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Active
+                {currentUser.role === "ADMIN" ? "Head Admin" : "Active"}
               </span>
               {onSignOut && (
                 <button
@@ -208,16 +208,18 @@ export function SafetyProfileView({
           </div>
           <ChevronRight className="h-4 w-4 text-[#475569]" />
         </Link>
-        <Link
-          href="/admin"
-          className="flex items-center justify-between rounded-2xl border border-[#0F172A]/8 bg-white p-3.5 transition hover:border-[#4F46E5]/30"
-        >
-          <div className="flex items-center gap-2.5">
-            <LayoutDashboard className="h-4 w-4 text-[#0D9488]" />
-            <span className="text-xs font-semibold text-[#0F172A]">Admin &amp; SOS Ops</span>
-          </div>
-          <ChevronRight className="h-4 w-4 text-[#475569]" />
-        </Link>
+        {currentUser?.role === "ADMIN" && (
+          <Link
+            href="/admin"
+            className="flex items-center justify-between rounded-2xl border border-[#0F172A]/8 bg-white p-3.5 transition hover:border-[#4F46E5]/30"
+          >
+            <div className="flex items-center gap-2.5">
+              <LayoutDashboard className="h-4 w-4 text-[#0D9488]" />
+              <span className="text-xs font-semibold text-[#0F172A]">Admin &amp; SOS Ops</span>
+            </div>
+            <ChevronRight className="h-4 w-4 text-[#475569]" />
+          </Link>
+        )}
         <Link
           href="/contact"
           className="flex items-center justify-between rounded-2xl border border-[#0F172A]/8 bg-white p-3.5 transition hover:border-[#4F46E5]/30"

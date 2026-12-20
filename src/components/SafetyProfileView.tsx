@@ -171,6 +171,39 @@ export function SafetyProfileView({
         </div>
       </div>
 
+      {/* Head Admin Glassmorphism Dashboard Access */}
+      {(currentUser?.role === "ADMIN" ||
+        currentUser?.phone?.toLowerCase() === "sharmadhruv2403@gmail.com") && (
+        <Link
+          href="/admin"
+          className="group relative flex items-center justify-between overflow-hidden rounded-3xl border border-[#4F46E5]/30 bg-white/75 p-4 shadow-lg shadow-[#4F46E5]/10 backdrop-blur-2xl transition hover:border-[#4F46E5]/60 hover:shadow-[#4F46E5]/20 dark:border-white/15 dark:bg-white/[0.05] dark:hover:border-[#6366F1]/50"
+        >
+          <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#4F46E5]/20 blur-2xl transition group-hover:bg-[#4F46E5]/30" />
+          <div className="pointer-events-none absolute -bottom-10 left-10 h-24 w-24 rounded-full bg-[#0D9488]/20 blur-2xl" />
+          <div className="relative flex items-center gap-3.5">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4F46E5] to-[#0D9488] text-white shadow-md shadow-[#4F46E5]/25">
+              <LayoutDashboard className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <p className="font-jakarta text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+                  Admin Dashboard
+                </p>
+                <span className="rounded-full border border-[#0D9488]/30 bg-[#0D9488]/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#0D9488] dark:text-[#2DD4BF]">
+                  Head Admin
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                Manage SOS alerts, KYC approvals, revenue &amp; moderation
+              </p>
+            </div>
+          </div>
+          <div className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[#0F172A]/10 bg-white/60 text-[#0F172A] transition group-hover:translate-x-0.5 dark:border-white/10 dark:bg-white/10 dark:text-white">
+            <ChevronRight className="h-4 w-4" />
+          </div>
+        </Link>
+      )}
+
       {/* Quick Platform Portals */}
       <div className="grid grid-cols-2 gap-2.5">
         {onOpenMeetups && (
@@ -208,18 +241,6 @@ export function SafetyProfileView({
           </div>
           <ChevronRight className="h-4 w-4 text-[#475569]" />
         </Link>
-        {currentUser?.role === "ADMIN" && (
-          <Link
-            href="/admin"
-            className="flex items-center justify-between rounded-2xl border border-[#0F172A]/8 bg-white p-3.5 transition hover:border-[#4F46E5]/30"
-          >
-            <div className="flex items-center gap-2.5">
-              <LayoutDashboard className="h-4 w-4 text-[#0D9488]" />
-              <span className="text-xs font-semibold text-[#0F172A]">Admin &amp; SOS Ops</span>
-            </div>
-            <ChevronRight className="h-4 w-4 text-[#475569]" />
-          </Link>
-        )}
         <Link
           href="/contact"
           className="flex items-center justify-between rounded-2xl border border-[#0F172A]/8 bg-white p-3.5 transition hover:border-[#4F46E5]/30"

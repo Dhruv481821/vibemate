@@ -93,7 +93,7 @@ export default function VibeMateApp() {
     } catch {
       // ignore
     }
-    fetch("/api/auth")
+    fetch("/api/auth", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
         if (d.session?.userId) {
@@ -197,8 +197,9 @@ export default function VibeMateApp() {
   };
 
   const handleSignOut = async () => {
-    await fetch("/api/auth", { method: "DELETE" });
+    await fetch("/api/auth", { method: "DELETE", cache: "no-store" });
     setCurrentUser(null);
+    setUserAvatar(null);
   };
 
   if (!authChecked) {

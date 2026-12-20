@@ -50,6 +50,14 @@ export default function SettingsPage() {
   const [themeMode, setThemeMode] = useState<ThemeMode>("system");
 
   useEffect(() => {
+    fetch("/api/auth", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d?.session?.userId) {
+          window.location.replace("/");
+        }
+      })
+      .catch(() => {});
     try {
       const saved = localStorage.getItem("vibemate_theme");
       if (saved === "light" || saved === "dark" || saved === "system") {

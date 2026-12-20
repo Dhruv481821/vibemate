@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Camera, CheckCircle2, ShieldAlert, Sparkles } from "lucide-react";
 import { VibeMateLogo } from "@/components/VibeMateLogo";
@@ -33,6 +33,17 @@ export default function BecomeCompanionPage() {
   const [consentChecked, setConsentChecked] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d?.session?.userId) {
+          window.location.replace("/");
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const compressImageFile = (
     file: File,

@@ -45,6 +45,17 @@ export default function CompanionDashboardPage() {
   };
 
   useEffect(() => {
+    fetch("/api/auth", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d?.session?.userId) {
+          window.location.replace("/");
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     loadDashboard(companionId);
   }, [companionId]);
 

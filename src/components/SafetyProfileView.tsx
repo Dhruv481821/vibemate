@@ -171,9 +171,8 @@ export function SafetyProfileView({
         </div>
       </div>
 
-      {/* Head Admin Glassmorphism Dashboard Access */}
-      {(currentUser?.role === "ADMIN" ||
-        currentUser?.phone?.toLowerCase() === "sharmadhruv2403@gmail.com") && (
+      {/* Head Admin Glassmorphism Dashboard Access (Strict ADMIN Role Only) */}
+      {currentUser?.role === "ADMIN" && (
         <Link
           href="/admin"
           className="group relative flex items-center justify-between overflow-hidden rounded-3xl border border-[#4F46E5]/30 bg-white/75 p-4 shadow-lg shadow-[#4F46E5]/10 backdrop-blur-2xl transition hover:border-[#4F46E5]/60 hover:shadow-[#4F46E5]/20 dark:border-white/15 dark:bg-white/[0.05] dark:hover:border-[#6366F1]/50"

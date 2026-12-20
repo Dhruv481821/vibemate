@@ -27,8 +27,6 @@ export default function AdminDashboardPage() {
   const [users, setUsers] = useState<UserModerationRecord[]>([]);
   const [services, setServices] = useState<{ name: string; configured: boolean }[]>([]);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [passcode, setPasscode] = useState("");
-  const [loginError, setLoginError] = useState("");
   const [dailyBookings, setDailyBookings] = useState(30);
   const [avgBookingValue, setAvgBookingValue] = useState(2000);
   const [vibePassUsers, setVibePassUsers] = useState(250);
@@ -58,22 +56,6 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     loadAll();
   }, []);
-
-  const handleAdminLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginError("");
-    const res = await fetch("/api/admin/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ passcode }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setLoginError(data.error || "Invalid passcode");
-      return;
-    }
-    loadAll();
-  };
 
   const handleKyc = async (id: string, status: "VERIFIED" | "REJECTED") => {
     await fetch("/api/kyc", {
@@ -118,41 +100,47 @@ export default function AdminDashboardPage() {
   const glassCard =
     "rounded-3xl border border-[#0F172A]/10 bg-white/75 p-5 shadow-[0_8px_32px_rgba(15,23,42,0.06)] backdrop-blur-2xl dark:border-white/12 dark:bg-white/[0.04] dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)]";
 
+  if (isAdmin === null) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F8FA] dark:bg-black">
+        <VibeMateLogo size="md" showTagline />
+      </div>
+    );
+  }
+
   if (isAdmin === false) {
     return (
       <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F7F8FA] px-4 dark:bg-black">
         <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#4F46E5]/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-[#0D9488]/20 blur-3xl" />
 
-        <div className={`relative z-10 w-full max-w-sm ${glassCard}`}>
-          <VibeMateLogo size="sm" />
-          <h1 className="mt-4 text-lg font-bold text-[#0F172A]">
-            Head Admin Glass Console
+        <div className={`relative z-10 w-full max-w-sm text-center ${glassCard}`}>
+          <div className="mx-auto flex w-fit justify-center">
+            <VibeMateLogo size="sm" />
+          </div>
+          <div className="mx-auto mt-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-red-500/15 text-red-500">
+            <ShieldAlert className="h-6 w-6" />
+          </div>
+          <h1 className="mt-3 text-lg font-bold text-[#0F172A] dark:text-[#F8FAFC]">
+            Head Admin Access Only
           </h1>
-          <p className="mt-1 text-xs text-[#475569]">
-            Protected route. Sign in with Head Admin Google account or enter passcode.
+          <p className="mt-1.5 text-xs leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+            You are not signed in with the authorized Head Admin account. Please sign in with the Head Admin Google ID to access this dashboard.
           </p>
-          {loginError && (
-            <p className="mt-3 rounded-xl bg-red-500/15 px-3 py-2 text-xs font-medium text-red-500">
-              {loginError}
-            </p>
-          )}
-          <form onSubmit={handleAdminLogin} className="mt-4 space-y-3">
-            <input
-              type="password"
-              required
-              value={passcode}
-              onChange={(e) => setPasscode(e.target.value)}
-              placeholder="Admin Passcode"
-              className="w-full rounded-2xl border border-[#0F172A]/15 bg-white/60 px-3.5 py-2.5 text-xs outline-none backdrop-blur-md focus-visible:ring-2 focus-visible:ring-[#4F46E5] dark:bg-black/40"
-            />
-            <button
-              type="submit"
+          <div className="mt-5 flex flex-col gap-2.5">
+            <a
+              href="/api/auth/google"
               className="w-full rounded-2xl bg-[#4F46E5] py-3 text-xs font-semibold text-white shadow-md shadow-[#4F46E5]/25 hover:bg-[#4338CA]"
             >
-              Unlock Admin Dashboard
-            </button>
-          </form>
+              Sign In with Head Admin Google ID
+            </a>
+            <Link
+              href="/"
+              className="w-full rounded-2xl border border-[#0F172A]/12 bg-white/60 py-2.5 text-xs font-semibold text-[#0F172A] dark:border-white/15 dark:bg-white/5 dark:text-white"
+            >
+              Back to VibeMate
+            </Link>
+          </div>
         </div>
       </div>
     );

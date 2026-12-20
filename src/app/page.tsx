@@ -119,6 +119,13 @@ export default function VibeMateApp() {
 
   const filteredCompanions = useMemo(() => {
     return companionsList.filter((c) => {
+      const isCompleteVerified =
+        c.verifiedId &&
+        Boolean(c.name?.trim() && c.area?.trim() && c.headline?.trim()) &&
+        Array.isArray(c.photos) &&
+        c.photos.length > 0 &&
+        c.hourlyRate >= 199;
+      if (!isCompleteVerified) return false;
       const cityMatch = selectedCity === "All Cities" || c.city === selectedCity;
       const availMatch = !onlyAvailable || c.availableNow;
       const budgetMatch = !underBudget || c.hourlyRate <= 1000;
@@ -205,7 +212,9 @@ export default function VibeMateApp() {
   if (!currentUser) {
     return (
       <WelcomeAuthGate
-        onSuccess={(u) => setCurrentUser({ name: u.name, phone: u.phone })}
+        onSuccess={(u) =>
+          setCurrentUser({ name: u.name, phone: u.phone, role: u.role })
+        }
       />
     );
   }
@@ -470,13 +479,6 @@ export default function VibeMateApp() {
                       <Search className="h-3.5 w-3.5 text-[#4F46E5]" />
                       Search by City
                     </button>
-                    <Link
-                      href="/become-companion"
-                      className="inline-flex items-center gap-1.5 rounded-2xl bg-[#4F46E5] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#4338CA]"
-                    >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Create Profile
-                    </Link>
                   </div>
                 </div>
 
@@ -562,20 +564,13 @@ export default function VibeMateApp() {
                 ) : (
                   <div className="rounded-3xl border border-[#0F172A]/10 bg-white p-8 text-center shadow-2xs">
                     <p className="text-sm font-bold text-[#0F172A]">
-                      No companions yet
+                      No verified companions in this city yet
                     </p>
-                    <Link
-                      href="/become-companion"
-                      className="mt-4 inline-flex items-center gap-1.5 rounded-2xl bg-[#4F46E5] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#4338CA]"
-                    >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Create Profile
-                    </Link>
+                    <p className="mt-1 text-xs text-[#475569]">
+                      Only complete, KYC-verified profiles appear on Explore.
+                    </p>
                   </div>
                 )}
-
-                {/* Community City & Feature Feedback Form */}
-                <FeedbackCard />
               </div>
             )}
 
@@ -631,6 +626,16 @@ export default function VibeMateApp() {
                 <Link href="/legal#terms" className="hover:underline">Terms &amp; Conditions</Link>
                 <Link href="/legal#refund-policy" className="hover:underline">Refund Policy</Link>
                 <Link href="/contact" className="hover:underline">Contact Us</Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("search");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="text-left hover:underline"
+                >
+                  Request a City
+                </button>
               </div>
               <div className="flex flex-col items-center gap-2 text-[#0F172A] md:items-start">
                 <a
@@ -731,7 +736,9 @@ export default function VibeMateApp() {
           {showAuthModal && (
             <AuthKycModal
               onClose={() => setShowAuthModal(false)}
-              onSuccess={(u) => setCurrentUser({ name: u.name, phone: u.phone })}
+              onSuccess={(u) =>
+                setCurrentUser({ name: u.name, phone: u.phone, role: u.role })
+              }
             />
           )}
         </AnimatePresence>

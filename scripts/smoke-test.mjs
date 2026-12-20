@@ -176,7 +176,19 @@ async function run() {
   );
   console.log("PASS 11: Razorpay webhook signature guard");
 
-  console.log("\nAll 11 VibeMate security & smoke tests PASSED.");
+  // 12. Community City & Feature Feedback API (/api/feedback)
+  const fbRes = await fetch(`${BASE}/api/feedback`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      city: "Pune",
+      suggestion: "Add verified coffee spots in Koregaon Park",
+    }),
+  }).then((r) => r.json());
+  assert.equal(fbRes.ok, true);
+  console.log("PASS 12: City & Feature Feedback API (/api/feedback)");
+
+  console.log("\nAll 12 VibeMate security & smoke tests PASSED.");
 }
 
 run().catch((err) => {

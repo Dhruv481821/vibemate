@@ -38,6 +38,7 @@ import { MaskedChatView } from "@/components/MaskedChatView";
 import { SafetyProfileView } from "@/components/SafetyProfileView";
 import { AuthKycModal } from "@/components/AuthKycModal";
 import { WelcomeAuthGate } from "@/components/WelcomeAuthGate";
+import { FeedbackCard } from "@/components/FeedbackCard";
 
 type TabId = "explore" | "search" | "chat" | "safety" | "bookings";
 
@@ -434,6 +435,9 @@ export default function VibeMateApp() {
                     </Link>
                   </div>
                 )}
+
+                {/* Community City & Feature Feedback Form */}
+                <FeedbackCard />
               </div>
             )}
 
@@ -442,15 +446,11 @@ export default function VibeMateApp() {
                 {/* Desktop Website Editorial Header Banner (Hidden on Mobile App) */}
                 <div className="hidden items-center justify-between gap-6 rounded-3xl border border-[#0F172A]/8 bg-gradient-to-r from-white via-[#F8FAFC] to-[#EEF2FF] p-7 shadow-2xs dark:border-white/10 dark:from-[#0A0A0A] dark:via-[#111111] dark:to-[#161616] md:flex">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F7F5] px-3 py-1 text-[11px] font-semibold text-[#0D9488]">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      100% Platonic • 18+ KYC Verified • Public Venues Only
-                    </span>
-                    <h1 className="mt-2.5 font-serif text-2xl font-bold tracking-tight text-[#0F172A]">
-                      Verified Platonic Companionship in India
+                    <h1 className="font-serif text-2xl font-bold tracking-tight text-[#0F172A]">
+                      Verified Companionship in India
                     </h1>
                     <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#475569]">
-                      Discover background-verified companions for coffee, cinema, events, and city walks — protected by escrow payments and live SOS safety.
+                      Discover background-verified companions near you — protected by escrow payments and live SOS safety.
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2.5">
@@ -565,6 +565,9 @@ export default function VibeMateApp() {
                     </Link>
                   </div>
                 )}
+
+                {/* Community City & Feature Feedback Form */}
+                <FeedbackCard />
               </div>
             )}
 

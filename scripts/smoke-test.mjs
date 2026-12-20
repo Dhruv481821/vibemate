@@ -10,11 +10,33 @@ async function run() {
   assert.ok(Array.isArray(health.services) && health.services.length >= 6, "Health services missing");
   console.log("PASS 1: /api/health");
 
-  // 2. Strict booking validation (invalid hours & private spot)
+  // 2. Create a real companion profile (no hardcoded fake accounts)
+  const createComp = await fetch(`${BASE}/api/companions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: "Arjun Test",
+      age: 25,
+      city: "Bengaluru",
+      area: "HSR Layout",
+      headline: "Coffee & coding buddy",
+      hourlyRate: 799,
+      publicSpots: "Third Wave Coffee HSR",
+    }),
+  }).then((r) => r.json());
+  assert.equal(createComp.ok, true);
+  const compId = createComp.companion.id;
+  const compSpot = createComp.companion.publicSpots[0];
+
+  const listComp = await fetch(`${BASE}/api/companions`).then((r) => r.json());
+  assert.ok(listComp.companions.some((c) => c.id === compId));
+  console.log("PASS 2: Live Companion Profile Creation & Explore Listing");
+
+  // 3. Strict booking validation (invalid hours & private spot)
   const badHours = await fetch(`${BASE}/api/bookings`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ companionId: "aarav-blr", hours: 1 }),
+    body: JSON.stringify({ companionId: compId, hours: 1 }),
   });
   assert.equal(badHours.status, 400, "Should reject invalid duration");
 
@@ -22,22 +44,22 @@ async function run() {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      companionId: "aarav-blr",
+      companionId: compId,
       hours: 2,
       spot: "Private Hotel Room",
     }),
   });
   assert.equal(badSpot.status, 400, "Should reject unapproved private spot");
-  console.log("PASS 2: Strict booking duration & public-spot validation");
+  console.log("PASS 3: Strict booking duration & public-spot validation");
 
-  // 3. Valid booking + 100% cancellation refund
+  // 4. Valid booking + 100% cancellation refund
   const createdRes = await fetch(`${BASE}/api/bookings`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      companionId: "aarav-blr",
+      companionId: compId,
       hours: 2,
-      spot: "Third Wave Coffee, 100ft Rd",
+      spot: compSpot,
     }),
   });
   assert.equal(createdRes.status, 200);
@@ -48,23 +70,23 @@ async function run() {
     body: JSON.stringify({ id: created.booking.id, action: "cancel", hoursBefore: 24 }),
   }).then((r) => r.json());
   assert.equal(cancelRes.refundPct, 100, "24h+ cancel should give 100% refund");
-  console.log("PASS 3: Escrow booking + 24h cancellation refund");
+  console.log("PASS 4: Escrow booking + 24h cancellation refund");
 
-  // 4. Server-side chat masking
+  // 5. Server-side chat masking
   const chatRes = await fetch(`${BASE}/api/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      companionId: "aarav-blr",
+      companionId: compId,
       text: "Call me on 9876543210 or @myinsta",
     }),
   }).then((r) => r.json());
   assert.equal(chatRes.didMask, true);
   assert.ok(chatRes.message.text.includes("[masked-number]"));
   assert.ok(chatRes.message.text.includes("[masked-handle]"));
-  console.log("PASS 4: Server-side phone & @handle masking");
+  console.log("PASS 5: Server-side phone & @handle masking");
 
-  // 5. Admin guard (403 without cookie, 200 with Admin login cookie)
+  // 6. Admin guard (403 without cookie, 200 with Admin login cookie)
   const unauthAdmin = await fetch(`${BASE}/api/admin/moderation`);
   assert.equal(unauthAdmin.status, 403, "Unauthenticated admin call must return 403");
 
@@ -81,22 +103,22 @@ async function run() {
     headers: { cookie: cookie.split(";")[0] },
   });
   assert.equal(authAdmin.status, 200, "Authenticated admin call must succeed");
-  console.log("PASS 5: Admin role guard & session login");
+  console.log("PASS 6: Admin role guard & session login");
 
-  // 6. Two-way review submission
+  // 7. Two-way review submission
   const revRes = await fetch(`${BASE}/api/reviews`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      companionId: "aarav-blr",
+      companionId: compId,
       rating: 5,
       comment: "Punctual and respectful!",
     }),
   }).then((r) => r.json());
   assert.equal(revRes.ok, true);
-  console.log("PASS 6: Two-way review submission");
+  console.log("PASS 7: Two-way review submission");
 
-  // 7. Contact form submission
+  // 8. Contact form submission
   const contactRes = await fetch(`${BASE}/api/contact`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -109,28 +131,28 @@ async function run() {
   }).then((r) => r.json());
   assert.equal(contactRes.ok, true);
   assert.ok(contactRes.ticketId?.startsWith("TKT-"));
-  console.log("PASS 7: Contact form API (/api/contact)");
+  console.log("PASS 8: Contact form API (/api/contact)");
 
-  // 8. DPDP Data deletion endpoint
+  // 9. DPDP Data deletion endpoint
   const delRes = await fetch(`${BASE}/api/account/delete`, {
     method: "POST",
   }).then((r) => r.json());
   assert.equal(delRes.ok, true);
   assert.ok(delRes.deletionId?.startsWith("DEL-"));
-  console.log("PASS 8: DPDP Data deletion (/api/account/delete)");
+  console.log("PASS 9: DPDP Data deletion (/api/account/delete)");
 
-  // 9. Break-test: Invalid action, oversized chat, unauthenticated KYC PATCH
+  // 10. Break-test: Invalid action, oversized chat, unauthenticated KYC PATCH
   const badAction = await fetch(`${BASE}/api/bookings`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ id: "VM-8492", action: "hack" }),
+    body: JSON.stringify({ id: "non-existent", action: "hack" }),
   });
   assert.equal(badAction.status, 400, "Invalid booking action must return 400");
 
   const longChat = await fetch(`${BASE}/api/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ companionId: "aarav-blr", text: "a".repeat(600) }),
+    body: JSON.stringify({ companionId: compId, text: "a".repeat(600) }),
   });
   assert.equal(longChat.status, 400, "Oversized chat message must return 400");
 
@@ -140,9 +162,9 @@ async function run() {
     body: JSON.stringify({ id: "KYC-104", status: "VERIFIED" }),
   });
   assert.equal(unauthKyc.status, 403, "Unauthenticated KYC approval must return 403");
-  console.log("PASS 9: Break-test invalid inputs & unauthenticated admin mutations");
+  console.log("PASS 10: Break-test invalid inputs & unauthenticated admin mutations");
 
-  // 10. Razorpay webhook signature guard
+  // 11. Razorpay webhook signature guard
   const badWebhook = await fetch(`${BASE}/api/webhooks/razorpay`, {
     method: "POST",
     headers: { "x-razorpay-signature": "forged_sig" },
@@ -152,26 +174,7 @@ async function run() {
     badWebhook.status === 401 || badWebhook.status === 503,
     "Unverified webhook must never succeed"
   );
-  console.log("PASS 10: Razorpay webhook signature guard");
-
-  // 11. Live Companion Profile Creation (/api/companions)
-  const createComp = await fetch(`${BASE}/api/companions`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      name: "Arjun Test",
-      age: 25,
-      city: "Bengaluru",
-      area: "HSR Layout",
-      headline: "Coffee & coding buddy",
-      hourlyRate: 799,
-      publicSpots: "Third Wave Coffee HSR",
-    }),
-  }).then((r) => r.json());
-  assert.equal(createComp.ok, true);
-  const listComp = await fetch(`${BASE}/api/companions`).then((r) => r.json());
-  assert.ok(listComp.companions.some((c) => c.name === "Arjun Test"));
-  console.log("PASS 11: Live Companion Profile Creation & Explore Listing");
+  console.log("PASS 11: Razorpay webhook signature guard");
 
   console.log("\nAll 11 VibeMate security & smoke tests PASSED.");
 }

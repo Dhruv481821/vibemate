@@ -14,17 +14,18 @@ interface MaskedChatViewProps {
 export function MaskedChatView({ chats, onSendMessage }: MaskedChatViewProps) {
   const activeCompanions = COMPANIONS.filter((c) => chats[c.id]);
   const [selectedId, setSelectedId] = useState(
-    activeCompanions[0]?.id ?? COMPANIONS[0].id
+    activeCompanions[0]?.id ?? COMPANIONS[0]?.id ?? ""
   );
   const [draft, setDraft] = useState("");
   const [maskNotice, setMaskNotice] = useState(false);
   const [syncedMessages, setSyncedMessages] = useState<ChatMessage[] | null>(null);
 
   const selectedCompanion =
-    COMPANIONS.find((c) => c.id === selectedId) ?? COMPANIONS[0];
-  const messages = syncedMessages ?? chats[selectedId] ?? [];
+    COMPANIONS.find((c) => c.id === selectedId) ?? activeCompanions[0] ?? null;
+  const messages = syncedMessages ?? (selectedId ? chats[selectedId] ?? [] : []);
 
   useEffect(() => {
+    if (!selectedId) return;
     let active = true;
     const sync = async () => {
       try {
@@ -73,6 +74,20 @@ export function MaskedChatView({ chats, onSendMessage }: MaskedChatViewProps) {
       body: JSON.stringify({ companionId: selectedId, text: trimmed }),
     }).catch(() => {});
   };
+
+  if (!selectedCompanion) {
+    return (
+      <div className="rounded-3xl border border-[#0F172A]/10 bg-white p-8 text-center shadow-2xs">
+        <Shield className="mx-auto h-8 w-8 text-[#4F46E5]" />
+        <h3 className="mt-3 text-sm font-bold text-[#0F172A]">
+          No Active Meetup Chats Yet
+        </h3>
+        <p className="mt-1 text-xs text-[#475569]">
+          Book a verified companion to unlock in-app masked chat (numbers &amp; handles auto-blocked).
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-[calc(100vh-11rem)] flex-col pb-4">

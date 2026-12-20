@@ -226,7 +226,12 @@ export function BookingsAndSafetyView({
       <div>
         <h2 className="text-base font-bold text-[#0F172A]">Your Meetups</h2>
         <div className="mt-3 space-y-3">
-          {bookings.map((booking) => (
+          {bookings.length === 0 ? (
+            <div className="rounded-3xl border border-[#0F172A]/10 bg-white p-6 text-center text-xs text-[#475569]">
+              No meetups scheduled yet. Explore verified companions to book your first public meetup.
+            </div>
+          ) : (
+            bookings.map((booking) => (
             <motion.div
               key={booking.id}
               layout
@@ -380,7 +385,8 @@ export function BookingsAndSafetyView({
                 </div>
               )}
             </motion.div>
-          ))}
+            ))
+          )}
         </div>
       </div>
     </div>

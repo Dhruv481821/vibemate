@@ -3,9 +3,25 @@ import { getStore } from "@/lib/store";
 
 export async function GET(req: NextRequest) {
   const store = getStore();
-  const companionId = req.nextUrl.searchParams.get("companionId") || "aarav-blr";
+  const companionId = req.nextUrl.searchParams.get("companionId") || "";
   const companion =
-    store.companions.find((c) => c.id === companionId) ?? store.companions[0];
+    (companionId
+      ? store.companions.find((c) => c.id === companionId)
+      : store.companions[0]) ?? null;
+
+  if (!companion) {
+    return NextResponse.json({
+      companion: null,
+      companions: [],
+      bookings: [],
+      wallet: { releasedPayout: 0, escrowPending: 0, platformCommissionRate: 20 },
+      integrations: {
+        smsOtp: Boolean(process.env.MSG91_AUTH_KEY),
+        kycProvider: Boolean(process.env.CASHFREE_CLIENT_ID),
+        escrowGateway: Boolean(process.env.RAZORPAY_KEY_ID),
+      },
+    });
+  }
 
   const myBookings = store.bookings.filter(
     (b) => b.companionId === companion.id
@@ -20,6 +36,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     companion,
+    companions: store.companions.map((c) => ({ id: c.id, name: c.name, city: c.city })),
     bookings: myBookings,
     wallet: {
       releasedPayout: Math.round(completedTotal * 0.8),

@@ -3,6 +3,9 @@ import { signSession } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin;
+  const baseUrl = origin.includes("localhost") || origin.includes("127.0.0.1")
+    ? origin
+    : process.env.NEXT_PUBLIC_APP_URL || "https://vibemate-lemon.vercel.app";
   const code = req.nextUrl.searchParams.get("code");
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -19,7 +22,7 @@ export async function GET(req: NextRequest) {
         code,
         client_id: clientId,
         client_secret: clientSecret,
-        redirect_uri: `${origin}/api/auth/google/callback`,
+        redirect_uri: `${baseUrl}/api/auth/google/callback`,
         grant_type: "authorization_code",
       }),
     });

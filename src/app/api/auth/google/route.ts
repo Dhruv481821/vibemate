@@ -3,7 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(req: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const origin = req.nextUrl.origin;
-  const redirectUri = `${origin}/api/auth/google/callback`;
+  const baseUrl = origin.includes("localhost") || origin.includes("127.0.0.1")
+    ? origin
+    : process.env.NEXT_PUBLIC_APP_URL || "https://vibemate-lemon.vercel.app";
+  const redirectUri = `${baseUrl}/api/auth/google/callback`;
 
   if (!clientId) {
     return NextResponse.redirect(

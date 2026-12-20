@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --vm-bg: #F7F8FA;
@@ -11,6 +12,69 @@
   --vm-trust: #0D9488;
   --vm-trust-soft: #E6F7F5;
   --vm-border: rgba(15, 23, 42, 0.08);
+}
+
+.dark {
+  --vm-bg: #0B0F19;
+  --vm-surface: #111827;
+  --vm-surface-soft: #1E293B;
+  --vm-ink: #F8FAFC;
+  --vm-muted: #94A3B8;
+  --vm-border: rgba(248, 250, 252, 0.1);
+}
+
+/* Global Dark Mode Surface & Contrast Overrides */
+.dark body,
+.dark .bg-\[\#F7F8FA\] {
+  background-color: #0B0F19 !important;
+  color: #F8FAFC !important;
+}
+.dark .bg-white,
+.dark .bg-white\/95,
+.dark .bg-white\/90,
+.dark .bg-white\/85,
+.dark .bg-white\/80 {
+  background-color: #111827 !important;
+}
+.dark .bg-\[\#F7F8FA\]\/85,
+.dark .bg-\[\#F7F8FA\]\/80 {
+  background-color: rgba(11, 15, 25, 0.88) !important;
+}
+.dark .bg-\[\#EEF1F6\] {
+  background-color: #1E293B !important;
+}
+.dark .bg-\[\#EEF2FF\],
+.dark .bg-\[\#EEF2FF\]\/70,
+.dark .bg-\[\#EEF2FF\]\/60,
+.dark .bg-\[\#EEF2FF\]\/50 {
+  background-color: rgba(79, 70, 229, 0.18) !important;
+}
+.dark .bg-\[\#E6F7F5\],
+.dark .bg-\[\#E6F7F5\]\/60 {
+  background-color: rgba(13, 148, 136, 0.18) !important;
+}
+.dark .text-\[\#0F172A\],
+.dark .text-\[\#334155\] {
+  color: #F1F5F9 !important;
+}
+.dark .text-\[\#475569\],
+.dark .text-\[\#64748B\] {
+  color: #94A3B8 !important;
+}
+.dark .border-\[\#0F172A\]\/8,
+.dark .border-\[\#0F172A\]\/10,
+.dark .border-\[\#0F172A\]\/12,
+.dark .border-\[\#0F172A\]\/15 {
+  border-color: rgba(248, 250, 252, 0.12) !important;
+}
+.dark select,
+.dark input,
+.dark textarea {
+  color: #F8FAFC;
+}
+.dark option {
+  background-color: #111827;
+  color: #F8FAFC;
 }
 
 @layer base {

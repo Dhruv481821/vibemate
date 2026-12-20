@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { applyTheme, ThemeMode } from "@/components/ThemeProvider";
 import {
   ArrowLeft,
   Search,
@@ -24,9 +25,11 @@ import {
   ChevronRight,
   ChevronDown,
   X,
+  Moon,
 } from "lucide-react";
 
 type SectionId =
+  | "appearance"
   | "activity"
   | "notifications"
   | "time"
@@ -44,6 +47,29 @@ export default function SettingsPage() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [openSection, setOpenSection] = useState<SectionId | null>(null);
+  const [themeMode, setThemeMode] = useState<ThemeMode>("system");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("vibemate_theme");
+      if (saved === "light" || saved === "dark" || saved === "system") {
+        setThemeMode(saved);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleThemeChange = (mode: ThemeMode) => {
+    setThemeMode(mode);
+    try {
+      localStorage.setItem("vibemate_theme", mode);
+    } catch {
+      // ignore
+    }
+    applyTheme(mode);
+    window.dispatchEvent(new Event("vibemate-theme-change"));
+  };
 
   // Interactive Settings State
   const [isPrivateAccount, setIsPrivateAccount] = useState(false);
@@ -68,6 +94,13 @@ export default function SettingsPage() {
     icon: React.ComponentType<{ className?: string }>;
     badge?: string;
   }[] = [
+    {
+      id: "appearance",
+      title: "Dark mode & Appearance",
+      keywords: "dark mode light system theme appearance",
+      icon: Moon,
+      badge: themeMode === "system" ? "System" : themeMode === "dark" ? "Dark" : "Light",
+    },
     { id: "activity", title: "Your activity", keywords: "activity meetups reviews history", icon: Activity },
     { id: "notifications", title: "Notifications", keywords: "notifications alerts discreet", icon: Bell },
     { id: "time", title: "Time management", keywords: "time management limit screen", icon: Clock, badge: dailyLimit },
@@ -101,7 +134,7 @@ export default function SettingsPage() {
         item.title.toLowerCase().includes(q) ||
         item.keywords.toLowerCase().includes(q)
     );
-  }, [query, isPrivateAccount, dailyLimit, blockedAccounts.length, favorites.length, mutedAccounts.length]);
+  }, [query, themeMode, isPrivateAccount, dailyLimit, blockedAccounts.length, favorites.length, mutedAccounts.length]);
 
   const handleLogout = async () => {
     await fetch("/api/auth", { method: "DELETE" });
@@ -197,6 +230,30 @@ export default function SettingsPage() {
 
                 {isOpen && (
                   <div className="bg-[#F7F8FA]/80 px-4 py-3 text-xs text-[#334155]">
+                    {item.id === "appearance" && (
+                      <div className="space-y-2">
+                        <p className="text-[11px] text-[#475569]">
+                          System mode automatically follows your phone’s dark/light setting.
+                        </p>
+                        <div className="grid grid-cols-3 gap-2">
+                          {(["system", "light", "dark"] as ThemeMode[]).map((mode) => (
+                            <button
+                              key={mode}
+                              type="button"
+                              onClick={() => handleThemeChange(mode)}
+                              className={`rounded-xl border py-2 text-xs font-semibold capitalize transition ${
+                                themeMode === mode
+                                  ? "border-[#4F46E5] bg-[#4F46E5] text-white"
+                                  : "border-[#0F172A]/15 bg-white text-[#0F172A]"
+                              }`}
+                            >
+                              {mode === "system" ? "System (Auto)" : mode}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     {item.id === "activity" && (
                       <p>View your completed meetups, OTP check-ins, and submitted reviews in the Meetups section.</p>
                     )}

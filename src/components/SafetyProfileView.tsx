@@ -12,7 +12,6 @@ import {
   Crown,
   Mail,
   CalendarCheck2,
-  Menu,
   Camera,
 } from "lucide-react";
 
@@ -65,18 +64,6 @@ export function SafetyProfileView({
 
   return (
     <div className="space-y-4 pb-28">
-      {/* Profile Top Bar with 3-Line Burger Menu for Settings & Activity */}
-      <div className="flex items-center justify-between">
-        <h2 className="text-base font-bold text-[#0F172A]">Profile</h2>
-        <Link
-          href="/settings"
-          aria-label="Open Settings and Activity"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#0F172A]/10 bg-white text-[#0F172A] shadow-2xs transition hover:border-[#4F46E5]/35"
-        >
-          <Menu className="h-4 w-4" />
-        </Link>
-      </div>
-
       {/* Guest Account + Avatar Upload Card */}
       <div className="rounded-3xl border border-[#0F172A]/8 bg-white p-4 shadow-xs">
         <div className="flex items-center justify-between gap-3">

@@ -17,6 +17,7 @@ import {
   Mail,
   Sparkles,
   Plus,
+  Menu,
 } from "lucide-react";
 import {
   BookingItem,
@@ -231,26 +232,36 @@ export default function VibeMateApp() {
                 </span>
               </div>
 
-              {/* Right: Hide (Privacy Blur) Option */}
+              {/* Right: Show 3-line Menu (≡) on Profile tab, Hide (Eye) on other tabs */}
               <div className="flex justify-end">
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.92 }}
-                  onClick={() => setPrivacyMode((p) => !p)}
-                  aria-label="Hide or show sensitive details"
-                  title="Hide / Discreet Mode"
-                  className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${
-                    privacyMode
-                      ? "border-[#0D9488] bg-[#0D9488] text-white"
-                      : "border-[#0F172A]/10 bg-white text-[#0F172A]"
-                  }`}
-                >
-                  {privacyMode ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </motion.button>
+                {activeTab === "safety" ? (
+                  <Link
+                    href="/settings"
+                    aria-label="Open Settings and Activity"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#0F172A]/10 bg-white text-[#0F172A] shadow-2xs transition hover:border-[#4F46E5]/35"
+                  >
+                    <Menu className="h-4 w-4" />
+                  </Link>
+                ) : (
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.92 }}
+                    onClick={() => setPrivacyMode((p) => !p)}
+                    aria-label="Hide or show sensitive details"
+                    title="Hide / Discreet Mode"
+                    className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${
+                      privacyMode
+                        ? "border-[#0D9488] bg-[#0D9488] text-white"
+                        : "border-[#0F172A]/10 bg-white text-[#0F172A]"
+                    }`}
+                  >
+                    {privacyMode ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </motion.button>
+                )}
               </div>
             </div>
           </header>

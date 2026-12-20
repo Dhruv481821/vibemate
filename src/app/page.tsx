@@ -137,7 +137,7 @@ export default function VibeMateApp() {
 
   return (
     <LayoutGroup>
-      <div className="min-h-screen overflow-x-hidden bg-[#F7F8FA]">
+      <div className="min-h-screen overflow-x-clip bg-[#F7F8FA]">
         {/* Effect 6: Background Scale-Down when Booking Sheet is open */}
         <motion.div
           animate={{

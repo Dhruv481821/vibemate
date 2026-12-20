@@ -14,14 +14,16 @@
 }
 
 @layer base {
-  html,
+  html {
+    background-color: var(--vm-bg);
+    color: var(--vm-ink);
+  }
   body {
     background-color: var(--vm-bg);
     color: var(--vm-ink);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-tap-highlight-color: transparent;
-    overscroll-behavior-y: contain;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 

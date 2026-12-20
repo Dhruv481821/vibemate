@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Crown,
   Trash2,
+  Mail,
 } from "lucide-react";
 import { PLATFORM_RULES } from "@/data/companions";
 
@@ -24,6 +25,8 @@ interface SafetyProfileViewProps {
   onToggleDiscreetNotifications: () => void;
   vibePassActive?: boolean;
   onToggleVibePass?: () => void;
+  currentUser?: { name: string; phone: string } | null;
+  onOpenAuth?: () => void;
 }
 
 export function SafetyProfileView({
@@ -33,6 +36,8 @@ export function SafetyProfileView({
   onToggleDiscreetNotifications,
   vibePassActive = false,
   onToggleVibePass,
+  currentUser,
+  onOpenAuth,
 }: SafetyProfileViewProps) {
   const [deletionMsg, setDeletionMsg] = useState<string | null>(null);
 
@@ -69,26 +74,38 @@ export function SafetyProfileView({
         </div>
       </div>
 
-      {/* Guest KYC Card */}
+      {/* Guest KYC / Sign-In Card */}
       <div className="rounded-3xl border border-[#0F172A]/8 bg-white p-4 shadow-xs">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#4F46E5]">
               <UserCheck className="h-6 w-6" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-[#0F172A]">
-                Verified Guest Account
+                {currentUser ? currentUser.name : "18+ Guest Verification"}
               </h3>
               <p className="text-xs text-[#475569]">
-                18+ DigiLocker ID & Live Selfie Verified
+                {currentUser ? currentUser.phone : "Sign in with OTP & DigiLocker KYC"}
               </p>
             </div>
           </div>
-          <span className="verified-shimmer inline-flex items-center gap-1 rounded-full bg-[#0D9488] px-2.5 py-1 text-[11px] font-semibold text-white">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Active
-          </span>
+          {currentUser ? (
+            <span className="verified-shimmer inline-flex items-center gap-1 rounded-full bg-[#0D9488] px-2.5 py-1 text-[11px] font-semibold text-white">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Active
+            </span>
+          ) : (
+            onOpenAuth && (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="rounded-2xl bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white"
+              >
+                18+ Sign In
+              </button>
+            )
+          )}
         </div>
       </div>
 
@@ -215,6 +232,16 @@ export function SafetyProfileView({
           <div className="flex items-center gap-2.5">
             <LayoutDashboard className="h-4 w-4 text-[#0D9488]" />
             <span className="text-xs font-semibold text-[#0F172A]">Admin & SOS Ops</span>
+          </div>
+          <ChevronRight className="h-4 w-4 text-[#64748B]" />
+        </Link>
+        <Link
+          href="/contact"
+          className="flex items-center justify-between rounded-2xl border border-[#0F172A]/8 bg-white p-3.5 transition hover:border-[#4F46E5]/30"
+        >
+          <div className="flex items-center gap-2.5">
+            <Mail className="h-4 w-4 text-[#4F46E5]" />
+            <span className="text-xs font-semibold text-[#0F172A]">Contact Support</span>
           </div>
           <ChevronRight className="h-4 w-4 text-[#64748B]" />
         </Link>

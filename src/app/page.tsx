@@ -14,7 +14,6 @@ import {
   Search,
   UserCheck,
   X,
-  Menu,
   Phone,
   Mail,
   Sparkles,
@@ -74,7 +73,6 @@ export default function VibeMateApp() {
   }, []);
   const [bookingTarget, setBookingTarget] = useState<Companion | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ name: string; phone: string } | null>(null);
   const [bookings, setBookings] = useState<BookingItem[]>(INITIAL_BOOKINGS);
   const [chats, setChats] = useState<Record<string, ChatMessage[]>>(INITIAL_CHATS);
@@ -204,131 +202,35 @@ export default function VibeMateApp() {
                     <Eye className="h-4 w-4" />
                   )}
                 </motion.button>
-
-                {/* Mobile Menu Button */}
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen((m) => !m)}
-                  aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-                  aria-expanded={mobileMenuOpen}
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#0F172A]/10 bg-white text-[#0F172A]"
-                >
-                  {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-                </button>
               </div>
             </div>
-
-            {/* Mobile Menu Dropdown */}
-            {mobileMenuOpen && (
-              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#0F172A]/8 pt-3 text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setShowAuthModal(true);
-                  }}
-                  className="flex items-center gap-1.5 rounded-xl bg-[#E6F7F5] px-3 py-2 text-left text-[#0D9488]"
-                >
-                  <UserCheck className="h-3.5 w-3.5" />
-                  {currentUser ? currentUser.name.split(" ")[0] : "18+ Sign In"}
-                </button>
-                <Link
-                  href="/become-companion"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl bg-[#EEF2FF] px-3 py-2 text-[#4F46E5]"
-                >
-                  Create BF Profile
-                </Link>
-                <Link
-                  href="/companion"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl bg-white px-3 py-2 text-[#0F172A] shadow-2xs"
-                >
-                  Companion Portal
-                </Link>
-                <Link
-                  href="/contact"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl bg-white px-3 py-2 text-[#0F172A] shadow-2xs"
-                >
-                  Contact Support
-                </Link>
-                <Link
-                  href="/legal"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl bg-white px-3 py-2 text-[#0F172A] shadow-2xs"
-                >
-                  Legal &amp; Privacy
-                </Link>
-                <Link
-                  href="/admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl bg-[#0F172A] px-3 py-2 text-center text-white"
-                >
-                  Admin Ops
-                </Link>
-              </div>
-            )}
           </header>
 
           {/* Main Content */}
           <main className="px-4 pt-4">
             {activeTab === "explore" && (
               <div className="space-y-4 pb-28">
-                {/* Editorial Hero Banner */}
-                <div className="rounded-3xl border border-[#0F172A]/8 bg-gradient-to-br from-white via-[#F8FAFC] to-[#EEF2FF] p-4 shadow-2xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F7F5] px-2.5 py-1 text-[11px] font-semibold text-[#0D9488]">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      100% Platonic • 18+ KYC • Public Venues
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setShowAuthModal(true)}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#0F172A]/12 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0F172A]"
-                      >
-                        <UserCheck className="h-3 w-3 text-[#0D9488]" />
-                        {currentUser ? currentUser.name.split(" ")[0] : "Sign In"}
-                      </button>
-                      <Link
-                        href="/become-companion"
-                        className="inline-flex items-center gap-1 rounded-full bg-[#4F46E5] px-3 py-1 text-[11px] font-semibold text-white shadow-xs hover:bg-[#4338CA]"
-                      >
-                        <Sparkles className="h-3 w-3" />
-                        List as BF
-                      </Link>
-                    </div>
-                  </div>
-                  <h1 className="mt-2.5 font-serif text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">
-                    Good company, zero awkwardness.
-                  </h1>
-                  <p className="mt-1 text-xs leading-relaxed text-[#475569]">
-                    Book background-verified companions for coffee, movies, events, or city walks — protected by escrow & live SOS.
-                  </p>
-
-                  {/* Search Input */}
-                  <div className="mt-3 flex items-center gap-2 rounded-2xl border border-[#0F172A]/15 bg-white px-3.5 py-2.5 shadow-2xs focus-within:ring-2 focus-within:ring-[#4F46E5]">
-                    <Search className="h-4 w-4 text-[#475569]" />
-                    <input
-                      type="text"
-                      aria-label="Search companions by interest, area, or name"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search by interest, area, or name (e.g. Coffee, Bandra)..."
-                      className="w-full bg-transparent text-xs text-[#0F172A] outline-none placeholder:text-[#475569]"
-                    />
-                    {searchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => setSearchQuery("")}
-                        aria-label="Clear search"
-                        className="rounded-full p-1 text-[#475569] hover:bg-[#EEF1F6]"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
+                {/* Clean Minimal Search Bar */}
+                <div className="flex items-center gap-2 rounded-2xl border border-[#0F172A]/12 bg-white px-3.5 py-2.5 shadow-2xs focus-within:ring-2 focus-within:ring-[#4F46E5]">
+                  <Search className="h-4 w-4 text-[#475569]" />
+                  <input
+                    type="text"
+                    aria-label="Search companions by interest, area, or name"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search by interest, area, or name (e.g. Coffee, Bandra)..."
+                    className="w-full bg-transparent text-xs text-[#0F172A] outline-none placeholder:text-[#475569]"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Clear search"
+                      className="rounded-full p-1 text-[#475569] hover:bg-[#EEF1F6]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
 
                 {/* Effect 5: Sliding Liquid Pill Indicator (Category Filter, wraps cleanly on mobile) */}
@@ -457,6 +359,8 @@ export default function VibeMateApp() {
                 }
                 vibePassActive={vibePassActive}
                 onToggleVibePass={() => setVibePassActive((v) => !v)}
+                currentUser={currentUser}
+                onOpenAuth={() => setShowAuthModal(true)}
               />
             )}
           </main>

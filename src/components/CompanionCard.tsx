@@ -133,7 +133,7 @@ export function CompanionCard({
           </>
         )}
 
-        {/* Top-left Status & Effect 7: Live Pulse + Verified Shimmer */}
+        {/* Top-left Status & Effect 7: Live Pulse */}
         <div className="absolute left-3 top-6 z-20 flex flex-wrap items-center gap-1.5">
           {companion.availableNow && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#0F172A] shadow-sm backdrop-blur-md">
@@ -142,12 +142,6 @@ export function CompanionCard({
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0D9488]" />
               </span>
               Available Today
-            </span>
-          )}
-          {companion.verifiedId && (
-            <span className="verified-shimmer inline-flex items-center gap-1 rounded-full bg-[#0D9488] px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm">
-              <ShieldCheck className="h-3 w-3" />
-              ID Verified
             </span>
           )}
         </div>

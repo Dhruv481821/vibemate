@@ -33,6 +33,7 @@ export async function GET(req: NextRequest) {
         )
       `;
       await sql`ALTER TABLE vm_companions ADD COLUMN IF NOT EXISTS kyc_status TEXT NOT NULL DEFAULT 'UNDER_REVIEW'`;
+      await sql`ALTER TABLE vm_companions ADD COLUMN IF NOT EXISTS photos_json TEXT`;
       const rows = await sql`SELECT * FROM vm_companions ORDER BY created_at DESC`;
       const existingIds = new Set(store.companions.map((c) => c.id));
       for (const r of rows) {
@@ -40,6 +41,15 @@ export async function GET(req: NextRequest) {
         const kycStatus = (r.kyc_status === "VERIFIED" || r.kyc_status === "REJECTED"
           ? r.kyc_status
           : "UNDER_REVIEW") as Companion["kycStatus"];
+        let parsedPhotos: string[] = [String(r.photo_url)];
+        if (typeof r.photos_json === "string" && r.photos_json.trim().startsWith("[")) {
+          try {
+            const arr = JSON.parse(r.photos_json);
+            if (Array.isArray(arr) && arr.length > 0) parsedPhotos = arr.map(String);
+          } catch {
+            // fallback to single photo_url
+          }
+        }
         if (!existingIds.has(id)) {
           store.companions.unshift({
             id,
@@ -60,7 +70,7 @@ export async function GET(req: NextRequest) {
             languages: String(r.languages).split(",").map((s) => s.trim()).filter(Boolean),
             categories: ["coffee", "movies", "events"] as CategoryId[],
             interests: String(r.interests).split(",").map((s) => s.trim()).filter(Boolean),
-            photos: [String(r.photo_url)],
+            photos: parsedPhotos,
             publicSpots: String(r.public_spots).split(",").map((s) => s.trim()).filter(Boolean),
             billRule: r.bill_rule === "Guest Covers Basic" ? "Guest Covers Basic" : "Split / Dutch",
             reviews: [],
@@ -101,7 +111,7 @@ export async function POST(req: NextRequest) {
   const area = String(body.area || "").trim();
   const headline = String(body.headline || "").trim();
   const bio = String(body.bio || "").trim();
-  const hourlyRate = Number(body.hourlyRate || 899);
+  const hourlyRate = Number(body.hourlyRate || 299);
   const languages = Array.isArray(body.languages)
     ? body.languages.map(String)
     : String(body.languages || "English, Hindi").split(",").map((s) => s.trim()).filter(Boolean);
@@ -116,14 +126,22 @@ export async function POST(req: NextRequest) {
         .filter(Boolean);
   const billRule =
     body.billRule === "Guest Covers Basic" ? "Guest Covers Basic" : "Split / Dutch";
+  const fallbackPhoto =
+    "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=75&fm=webp";
+  const rawPhotoUrls = Array.isArray(body.photoUrls)
+    ? body.photoUrls
+        .filter((u: unknown): u is string => typeof u === "string" && u.startsWith("data:image/"))
+        .slice(0, 4)
+    : [];
   const photoUrl =
     typeof body.photoUrl === "string" && body.photoUrl.startsWith("data:image/")
       ? body.photoUrl
-      : "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=75&fm=webp";
+      : rawPhotoUrls[0] || fallbackPhoto;
+  const photos = rawPhotoUrls.length > 0 ? rawPhotoUrls : [photoUrl];
 
-  if (!name || age < 18 || !area || !headline || hourlyRate < 499) {
+  if (!name || age < 18 || !area || !headline || hourlyRate < 199) {
     return NextResponse.json(
-      { error: "Name, 18+ age, area, headline, and valid rate (₹499+) are required." },
+      { error: "Name, 18+ age, area, headline, and valid rate (₹199+) are required." },
       { status: 400 }
     );
   }
@@ -148,7 +166,7 @@ export async function POST(req: NextRequest) {
     languages,
     categories: ["coffee", "movies", "events", "tour"],
     interests,
-    photos: [photoUrl],
+    photos,
     publicSpots,
     billRule,
     reviews: [],
@@ -180,9 +198,10 @@ export async function POST(req: NextRequest) {
         )
       `;
       await sql`ALTER TABLE vm_companions ADD COLUMN IF NOT EXISTS kyc_status TEXT NOT NULL DEFAULT 'UNDER_REVIEW'`;
+      await sql`ALTER TABLE vm_companions ADD COLUMN IF NOT EXISTS photos_json TEXT`;
       await sql`
-        INSERT INTO vm_companions (id, name, age, city, area, headline, bio, hourly_rate, languages, interests, public_spots, bill_rule, photo_url, kyc_status)
-        VALUES (${id}, ${name}, ${age}, ${city}, ${area}, ${headline}, ${newCompanion.bio}, ${hourlyRate}, ${languages.join(", ")}, ${interests.join(", ")}, ${publicSpots.join(", ")}, ${billRule}, ${photoUrl}, 'UNDER_REVIEW')
+        INSERT INTO vm_companions (id, name, age, city, area, headline, bio, hourly_rate, languages, interests, public_spots, bill_rule, photo_url, photos_json, kyc_status)
+        VALUES (${id}, ${name}, ${age}, ${city}, ${area}, ${headline}, ${newCompanion.bio}, ${hourlyRate}, ${languages.join(", ")}, ${interests.join(", ")}, ${publicSpots.join(", ")}, ${billRule}, ${photoUrl}, ${JSON.stringify(photos)}, 'UNDER_REVIEW')
       `;
     } catch {
       // Non-blocking fallback

@@ -4,15 +4,55 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   X,
-  ShieldCheck,
   Star,
   MapPin,
   Globe,
   CheckCircle2,
-  Sparkles,
   Receipt,
   CalendarHeart,
+  Coffee,
+  Film,
+  Footprints,
+  Gamepad2,
+  Music,
+  Utensils,
+  Ticket,
+  BookOpen,
+  Dumbbell,
+  Heart,
 } from "lucide-react";
+
+function getInterestIcon(label: string) {
+  const v = label.toLowerCase();
+  if (v.includes("coffee") || v.includes("cafe") || v.includes("chai") || v.includes("tea")) {
+    return <Coffee className="h-3.5 w-3.5 text-[#4F46E5]" />;
+  }
+  if (v.includes("movie") || v.includes("cinema") || v.includes("film")) {
+    return <Film className="h-3.5 w-3.5 text-[#4F46E5]" />;
+  }
+  if (v.includes("city") || v.includes("walk") || v.includes("tour") || v.includes("travel")) {
+    return <Footprints className="h-3.5 w-3.5 text-[#4F46E5]" />;
+  }
+  if (v.includes("gam") || v.includes("esport") || v.includes("arcade")) {
+    return <Gamepad2 className="h-3.5 w-3.5 text-[#4F46E5]" />;
+  }
+  if (v.includes("music") || v.includes("concert") || v.includes("sing")) {
+    return <Music className="h-3.5 w-3.5 text-[#4F46E5]" />;
+  }
+  if (v.includes("food") || v.includes("dinner") || v.includes("lunch") || v.includes("brunch")) {
+    return <Utensils className="h-3.5 w-3.5 text-[#4F46E5]" />;
+  }
+  if (v.includes("event") || v.includes("party") || v.includes("fest") || v.includes("comedy")) {
+    return <Ticket className="h-3.5 w-3.5 text-[#4F46E5]" />;
+  }
+  if (v.includes("book") || v.includes("read") || v.includes("art")) {
+    return <BookOpen className="h-3.5 w-3.5 text-[#4F46E5]" />;
+  }
+  if (v.includes("gym") || v.includes("fit") || v.includes("sport") || v.includes("run")) {
+    return <Dumbbell className="h-3.5 w-3.5 text-[#4F46E5]" />;
+  }
+  return <Heart className="h-3.5 w-3.5 text-[#4F46E5]" />;
+}
 import { Companion } from "@/data/companions";
 import { formatINR } from "@/lib/utils";
 
@@ -114,10 +154,6 @@ export function ProfileDetailModal({
                     {privacyMode ? `${companion.name.split(" ")[0]} •••` : companion.name},{" "}
                     <span className="font-normal text-[#475569]">{companion.age}</span>
                   </h2>
-                  <span className="verified-shimmer inline-flex items-center gap-1 rounded-full bg-[#0D9488] px-2.5 py-0.5 text-xs font-semibold text-white">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    KYC Verified
-                  </span>
                 </div>
                 <div className="mt-1 flex items-center gap-1.5 text-sm text-[#475569]">
                   <MapPin className="h-4 w-4 text-[#4F46E5]" />
@@ -179,7 +215,7 @@ export function ProfileDetailModal({
                     key={item}
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#0F172A]/8 bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A]"
                   >
-                    <Sparkles className="h-3 w-3 text-[#4F46E5]" />
+                    {getInterestIcon(item)}
                     {item}
                   </span>
                 ))}

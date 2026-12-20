@@ -13,7 +13,7 @@ export default function BecomeCompanionPage() {
   const [area, setArea] = useState("");
   const [headline, setHeadline] = useState("");
   const [bio, setBio] = useState("");
-  const [hourlyRate, setHourlyRate] = useState("899");
+  const [hourlyRate, setHourlyRate] = useState("299");
   const [interests, setInterests] = useState("Coffee, Movies, City Walks");
   const [publicSpots, setPublicSpots] = useState("Third Wave Coffee, Central Mall");
   const [languages, setLanguages] = useState("English, Hindi");
@@ -24,6 +24,7 @@ export default function BecomeCompanionPage() {
   const [idDocDataUrl, setIdDocDataUrl] = useState("");
   const [selfieFileName, setSelfieFileName] = useState("");
   const [photoDataUrl, setPhotoDataUrl] = useState("");
+  const [galleryPhotos, setGalleryPhotos] = useState<string[]>([]);
   const [cameraOpen, setCameraOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -84,6 +85,16 @@ export default function BecomeCompanionPage() {
       setIdDocDataUrl(dataUrl);
       setIdDocFileName(fileName);
     });
+  };
+
+  const handleGalleryPhotosChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []).slice(0, 4 - galleryPhotos.length);
+    for (const file of files) {
+      compressImageFile(file, (dataUrl) => {
+        setGalleryPhotos((prev) => (prev.length < 4 ? [...prev, dataUrl] : prev));
+      });
+    }
+    e.target.value = "";
   };
 
   const startLiveSelfieCamera = async () => {
@@ -159,6 +170,7 @@ export default function BecomeCompanionPage() {
           languages,
           billRule,
           photoUrl: photoDataUrl,
+          photoUrls: galleryPhotos.length > 0 ? galleryPhotos : [photoDataUrl],
         }),
       });
 
@@ -348,12 +360,12 @@ export default function BecomeCompanionPage() {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label htmlFor="comp-rate" className="text-xs font-semibold text-[#0F172A]">
-                      Hourly Rate (₹)
+                      Hourly Rate (₹199+)
                     </label>
                     <input
                       id="comp-rate"
                       type="number"
-                      min={499}
+                      min={199}
                       max={5000}
                       required
                       value={hourlyRate}
@@ -527,6 +539,44 @@ export default function BecomeCompanionPage() {
                     <p className="mt-1 text-[11px] font-medium text-[#0D9488]">
                       Verified selfie ready: {selfieFileName}
                     </p>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="gallery-upload" className="text-xs font-semibold text-[#0F172A]">
+                    Profile Gallery Photos (Up to 4 Photos • {galleryPhotos.length}/4 added)
+                  </label>
+                  <input
+                    id="gallery-upload"
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={galleryPhotos.length >= 4}
+                    onChange={handleGalleryPhotosChange}
+                    className="mt-1 block w-full rounded-2xl border border-[#0F172A]/15 bg-[#F7F8FA] px-3 py-2 text-xs text-[#0F172A] file:mr-3 file:rounded-xl file:border-0 file:bg-[#4F46E5] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white disabled:opacity-50"
+                  />
+                  {galleryPhotos.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      {galleryPhotos.map((src, idx) => (
+                        <div key={idx} className="relative h-16 w-16 overflow-hidden rounded-xl border border-[#0F172A]/15">
+                          <img
+                            src={src}
+                            alt={`Profile photo ${idx + 1}`}
+                            className="h-full w-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setGalleryPhotos((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                            aria-label={`Remove photo ${idx + 1}`}
+                            className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-[10px] font-bold text-white"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
 

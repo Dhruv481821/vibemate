@@ -138,7 +138,7 @@ export default function SettingsPage() {
 
   const handleLogout = async () => {
     await fetch("/api/auth", { method: "DELETE" });
-    router.push("/");
+    window.location.href = "/";
   };
 
   const handleDeleteAccount = async () => {

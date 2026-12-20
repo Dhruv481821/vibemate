@@ -37,6 +37,7 @@ export function SafetyProfileView({
   userAvatar,
   onUpdateAvatar,
   onOpenAuth,
+  onSignOut,
   onOpenMeetups,
 }: SafetyProfileViewProps) {
   const [avatarError, setAvatarError] = useState("");
@@ -107,10 +108,21 @@ export function SafetyProfileView({
           </div>
 
           {currentUser ? (
-            <span className="verified-shimmer inline-flex items-center gap-1 rounded-full bg-[#0D9488] px-2.5 py-1 text-[11px] font-semibold text-white">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Active
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="verified-shimmer inline-flex items-center gap-1 rounded-full bg-[#0D9488] px-2.5 py-1 text-[11px] font-semibold text-white">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Active
+              </span>
+              {onSignOut && (
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="rounded-xl border border-[#0F172A]/15 px-2.5 py-1 text-[11px] font-semibold text-[#0F172A] hover:bg-red-50 hover:text-red-600"
+                >
+                  Sign Out
+                </button>
+              )}
+            </div>
           ) : (
             onOpenAuth && (
               <button

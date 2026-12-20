@@ -18,6 +18,7 @@ import {
   Sparkles,
   Plus,
   Menu,
+  LogOut,
 } from "lucide-react";
 import {
   BookingItem,
@@ -321,6 +322,17 @@ export default function VibeMateApp() {
                   <Plus className="h-3.5 w-3.5" />
                   Create Profile
                 </Link>
+
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  aria-label="Sign out"
+                  title={`Signed in as ${currentUser.name} — Sign Out`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#0F172A]/12 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-red-300 hover:text-red-600"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign Out
+                </button>
 
                 <Link
                   href="/settings"

@@ -4,6 +4,8 @@ import { checkRateLimit, getClientIp } from "@/lib/security";
 import { getStore } from "@/lib/store";
 import type { CategoryId, Companion } from "@/data/companions";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const store = getStore();
   const sql = await ensureNeonTables();
@@ -63,7 +65,10 @@ export async function GET() {
     }
   }
 
-  return NextResponse.json({ companions: store.companions });
+  return NextResponse.json(
+    { companions: store.companions },
+    { headers: { "Cache-Control": "no-store, max-age=0" } }
+  );
 }
 
 export async function POST(req: NextRequest) {

@@ -43,9 +43,23 @@ export default function BecomeCompanionPage() {
     setSelfieFileName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setPhotoDataUrl(reader.result);
-      }
+      if (typeof reader.result !== "string") return;
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 480;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          setPhotoDataUrl(canvas.toDataURL("image/jpeg", 0.78));
+        } else {
+          setPhotoDataUrl(reader.result as string);
+        }
+      };
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   };
@@ -59,42 +73,42 @@ export default function BecomeCompanionPage() {
     }
     setLoading(true);
     try {
-      const [compRes, kycRes] = await Promise.all([
-        fetch("/api/companions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name,
-            age: Number(age),
-            city,
-            area,
-            headline,
-            bio,
-            hourlyRate: Number(hourlyRate),
-            interests,
-            publicSpots,
-            languages,
-            billRule,
-            photoUrl: photoDataUrl,
-          }),
+      const compRes = await fetch("/api/companions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          age: Number(age),
+          city,
+          area,
+          headline,
+          bio,
+          hourlyRate: Number(hourlyRate),
+          interests,
+          publicSpots,
+          languages,
+          billRule,
+          photoUrl: photoDataUrl,
         }),
-        fetch("/api/kyc", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userName: name,
-            role: "COMPANION",
-            idType: "DIGILOCKER",
-            idLastFour: idLastFour || "1234",
-            city,
-          }),
-        }),
-      ]);
+      });
 
       const compData = await compRes.json();
-      if (!compRes.ok || !kycRes.ok) {
+      if (!compRes.ok) {
         throw new Error(compData.error || "Could not create profile.");
       }
+
+      fetch("/api/kyc", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userName: name,
+          role: "COMPANION",
+          idType: "DIGILOCKER",
+          idLastFour: idLastFour || "1234",
+          city,
+        }),
+      }).catch(() => {});
+
       setSubmitted(true);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Something went wrong");

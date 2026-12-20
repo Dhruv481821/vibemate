@@ -65,10 +65,10 @@ export default function VibeMateApp() {
   const [selectedCompanion, setSelectedCompanion] = useState<Companion | null>(null);
 
   useEffect(() => {
-    fetch("/api/companions")
+    fetch("/api/companions", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
-        if (Array.isArray(d.companions) && d.companions.length > 0) {
+        if (Array.isArray(d.companions)) {
           setCompanionsList(d.companions);
         }
       })

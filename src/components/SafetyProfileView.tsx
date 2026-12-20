@@ -160,7 +160,7 @@ export function SafetyProfileView({
         >
           <div className="flex items-center gap-2.5">
             <Sparkles className="h-4 w-4 text-[#4F46E5]" />
-            <span className="text-xs font-semibold text-[#0F172A]">Create BF Profile</span>
+            <span className="text-xs font-semibold text-[#0F172A]">Create Profile</span>
           </div>
           <ChevronRight className="h-4 w-4 text-[#475569]" />
         </Link>

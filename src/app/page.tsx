@@ -160,15 +160,15 @@ export default function VibeMateApp() {
           transition={{ type: "spring", damping: 28, stiffness: 280 }}
           className="mx-auto min-h-screen max-w-2xl origin-top bg-[#F7F8FA]"
         >
-          {/* Effect 4: Frosted Glass Sticky Header */}
-          <header className="sticky top-0 z-30 border-b border-[#0F172A]/8 bg-[#F7F8FA]/80 px-4 py-3 backdrop-blur-xl">
-            <div className="flex items-center justify-between">
+          {/* Effect 4: Frosted Glass Sticky Header (Clean & Spacious on Mobile) */}
+          <header className="sticky top-0 z-30 border-b border-[#0F172A]/8 bg-[#F7F8FA]/85 px-4 py-3 backdrop-blur-xl">
+            <div className="flex items-center justify-between gap-2">
               <VibeMateLogo size="sm" showTagline />
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 {/* City Selector */}
                 <div className="relative flex items-center rounded-full border border-[#0F172A]/10 bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A] shadow-2xs">
-                  <MapPin className="mr-1 h-3.5 w-3.5 text-[#4F46E5]" />
+                  <MapPin className="mr-1 h-3.5 w-3.5 shrink-0 text-[#4F46E5]" />
                   <select
                     aria-label="Filter by city"
                     value={selectedCity}
@@ -184,17 +184,6 @@ export default function VibeMateApp() {
                     ))}
                   </select>
                 </div>
-
-                {/* Auth / 18+ KYC Button */}
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.94 }}
-                  onClick={() => setShowAuthModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#0F172A]/10 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs"
-                >
-                  <UserCheck className="h-3.5 w-3.5 text-[#0D9488]" />
-                  <span>{currentUser ? currentUser.name.split(" ")[0] : "18+ Sign In"}</span>
-                </motion.button>
 
                 {/* Effect 8: Discreet Privacy Blur Toggle */}
                 <motion.button
@@ -232,12 +221,23 @@ export default function VibeMateApp() {
             {/* Mobile Menu Dropdown */}
             {mobileMenuOpen && (
               <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#0F172A]/8 pt-3 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setShowAuthModal(true);
+                  }}
+                  className="flex items-center gap-1.5 rounded-xl bg-[#E6F7F5] px-3 py-2 text-left text-[#0D9488]"
+                >
+                  <UserCheck className="h-3.5 w-3.5" />
+                  {currentUser ? currentUser.name.split(" ")[0] : "18+ Sign In"}
+                </button>
                 <Link
                   href="/become-companion"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl bg-white px-3 py-2 text-[#0F172A] shadow-2xs"
+                  className="rounded-xl bg-[#EEF2FF] px-3 py-2 text-[#4F46E5]"
                 >
-                  Become Companion
+                  Create BF Profile
                 </Link>
                 <Link
                   href="/companion"
@@ -258,14 +258,14 @@ export default function VibeMateApp() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-xl bg-white px-3 py-2 text-[#0F172A] shadow-2xs"
                 >
-                  Legal & Privacy
+                  Legal &amp; Privacy
                 </Link>
                 <Link
                   href="/admin"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="col-span-2 rounded-xl bg-[#0F172A] px-3 py-2 text-center text-white"
+                  className="rounded-xl bg-[#0F172A] px-3 py-2 text-center text-white"
                 >
-                  Admin & Live SOS Ops
+                  Admin Ops
                 </Link>
               </div>
             )}
@@ -280,15 +280,25 @@ export default function VibeMateApp() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F7F5] px-2.5 py-1 text-[11px] font-semibold text-[#0D9488]">
                       <ShieldCheck className="h-3.5 w-3.5" />
-                      100% Platonic • 18+ KYC • Public Places Only
+                      100% Platonic • 18+ KYC • Public Venues
                     </span>
-                    <Link
-                      href="/become-companion"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#4F46E5] px-3 py-1 text-[11px] font-semibold text-white shadow-xs hover:bg-[#4338CA]"
-                    >
-                      <Sparkles className="h-3 w-3" />
-                      Create BF Profile
-                    </Link>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowAuthModal(true)}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#0F172A]/12 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0F172A]"
+                      >
+                        <UserCheck className="h-3 w-3 text-[#0D9488]" />
+                        {currentUser ? currentUser.name.split(" ")[0] : "Sign In"}
+                      </button>
+                      <Link
+                        href="/become-companion"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#4F46E5] px-3 py-1 text-[11px] font-semibold text-white shadow-xs hover:bg-[#4338CA]"
+                      >
+                        <Sparkles className="h-3 w-3" />
+                        List as BF
+                      </Link>
+                    </div>
                   </div>
                   <h1 className="mt-2.5 font-serif text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">
                     Good company, zero awkwardness.

@@ -10,7 +10,7 @@ async function run() {
   assert.ok(Array.isArray(health.services) && health.services.length >= 6, "Health services missing");
   console.log("PASS 1: /api/health");
 
-  // 2. Create a real companion profile (no hardcoded fake accounts)
+  // 2. Create a real companion profile (hidden from public Explore until Admin verifies KYC)
   const createComp = await fetch(`${BASE}/api/companions`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -25,12 +25,58 @@ async function run() {
     }),
   }).then((r) => r.json());
   assert.equal(createComp.ok, true);
+  assert.equal(createComp.companion.verifiedId, false, "New companion must start unverified");
   const compId = createComp.companion.id;
   const compSpot = createComp.companion.publicSpots[0];
 
+  const hiddenList = await fetch(`${BASE}/api/companions`).then((r) => r.json());
+  assert.equal(hiddenList.companions.some((c) => c.id === compId), false, "Unverified companion must be hidden from Explore");
+
+  // Fake Aadhaar fails Verhoeff checksum
+  const fakeKyc = await fetch(`${BASE}/api/kyc`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      userName: "Arjun Test",
+      companionId: compId,
+      role: "COMPANION",
+      idType: "AADHAAR",
+      idNumber: "123456789012",
+      city: "Bengaluru",
+    }),
+  });
+  assert.equal(fakeKyc.status, 400, "Fake Aadhaar must be rejected by Verhoeff check");
+
+  // Valid PAN + Admin KYC approval unlocks public Explore listing
+  const validKyc = await fetch(`${BASE}/api/kyc`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      userName: "Arjun Test",
+      companionId: compId,
+      role: "COMPANION",
+      idType: "PAN",
+      idNumber: "ABCDE1234F",
+      city: "Bengaluru",
+    }),
+  }).then((r) => r.json());
+  assert.equal(validKyc.ok, true);
+
+  const adminLogin = await fetch(`${BASE}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ passcode: "vibemate-admin-2026" }),
+  });
+  const adminCookie = adminLogin.headers.get("set-cookie").split(";")[0];
+  await fetch(`${BASE}/api/kyc`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", cookie: adminCookie },
+    body: JSON.stringify({ id: validKyc.record.id, status: "VERIFIED" }),
+  });
+
   const listComp = await fetch(`${BASE}/api/companions`).then((r) => r.json());
-  assert.ok(listComp.companions.some((c) => c.id === compId));
-  console.log("PASS 2: Live Companion Profile Creation & Explore Listing");
+  assert.ok(listComp.companions.some((c) => c.id === compId && c.verifiedId === true));
+  console.log("PASS 2: KYC Gate, Verhoeff Fake-ID Rejection & Explore Unlock");
 
   // 3. Strict booking validation (invalid hours & private spot)
   const badHours = await fetch(`${BASE}/api/bookings`, {

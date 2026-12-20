@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowLeft, Camera, CheckCircle2, ShieldAlert, Sparkles } from "lucide-react";
 import { VibeMateLogo } from "@/components/VibeMateLogo";
+import { validateGovernmentId } from "@/lib/kycValidation";
 
 export default function BecomeCompanionPage() {
   const [name, setName] = useState("");
@@ -17,30 +18,34 @@ export default function BecomeCompanionPage() {
   const [publicSpots, setPublicSpots] = useState("Third Wave Coffee, Central Mall");
   const [languages, setLanguages] = useState("English, Hindi");
   const [billRule, setBillRule] = useState<"Split / Dutch" | "Guest Covers Basic">("Split / Dutch");
-  const [idLastFour, setIdLastFour] = useState("");
+  const [idType, setIdType] = useState<"AADHAAR" | "PAN" | "DIGILOCKER">("AADHAAR");
+  const [idNumber, setIdNumber] = useState("");
+  const [idDocFileName, setIdDocFileName] = useState("");
+  const [idDocDataUrl, setIdDocDataUrl] = useState("");
   const [selfieFileName, setSelfieFileName] = useState("");
   const [photoDataUrl, setPhotoDataUrl] = useState("");
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const [fileError, setFileError] = useState("");
   const [formError, setFormError] = useState("");
   const [consentChecked, setConsentChecked] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const compressImageFile = (
+    file: File,
+    onDone: (dataUrl: string, fileName: string) => void
+  ) => {
     setFileError("");
-    const file = e.target.files?.[0];
-    if (!file) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       setFileError("Only JPG, PNG, or WebP images are allowed.");
-      setSelfieFileName("");
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
       setFileError("Image must be under 2 MB.");
-      setSelfieFileName("");
       return;
     }
-    setSelfieFileName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result !== "string") return;
@@ -52,16 +57,68 @@ export default function BecomeCompanionPage() {
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
         const ctx = canvas.getContext("2d");
-        if (ctx) {
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          setPhotoDataUrl(canvas.toDataURL("image/jpeg", 0.78));
-        } else {
-          setPhotoDataUrl(reader.result as string);
-        }
+        const output = ctx
+          ? (ctx.drawImage(img, 0, 0, canvas.width, canvas.height),
+            canvas.toDataURL("image/jpeg", 0.78))
+          : (reader.result as string);
+        onDone(output, file.name);
       };
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    compressImageFile(file, (dataUrl, fileName) => {
+      setPhotoDataUrl(dataUrl);
+      setSelfieFileName(fileName);
+    });
+  };
+
+  const handleIdDocChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    compressImageFile(file, (dataUrl, fileName) => {
+      setIdDocDataUrl(dataUrl);
+      setIdDocFileName(fileName);
+    });
+  };
+
+  const startLiveSelfieCamera = async () => {
+    setFileError("");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user" },
+      });
+      streamRef.current = stream;
+      setCameraOpen(true);
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      }, 50);
+    } catch {
+      setFileError("Camera permission denied or unavailable. Please upload a clear selfie photo instead.");
+    }
+  };
+
+  const captureLiveSelfie = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 480;
+    canvas.height = Math.round((video.videoHeight / (video.videoWidth || 1)) * 480) || 360;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      setPhotoDataUrl(canvas.toDataURL("image/jpeg", 0.82));
+      setSelfieFileName("live-camera-selfie.jpg");
+    }
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setCameraOpen(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -69,6 +126,19 @@ export default function BecomeCompanionPage() {
     setFormError("");
     if (Number(age) < 18) {
       setFormError("You must be 18 or older to create a companion profile.");
+      return;
+    }
+    const idCheck = validateGovernmentId({ idType, idNumber });
+    if (!idCheck.valid) {
+      setFormError(idCheck.error || "Invalid Government ID number.");
+      return;
+    }
+    if (!idDocDataUrl) {
+      setFormError("Please upload your Government ID document photo (Aadhaar / PAN / DigiLocker) for verification.");
+      return;
+    }
+    if (!photoDataUrl) {
+      setFormError("Please capture a Live Selfie or upload your original photo so Admin can verify your identity.");
       return;
     }
     setLoading(true);
@@ -97,17 +167,24 @@ export default function BecomeCompanionPage() {
         throw new Error(compData.error || "Could not create profile.");
       }
 
-      fetch("/api/kyc", {
+      const kycRes = await fetch("/api/kyc", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userName: name,
+          companionId: compData.companion?.id,
           role: "COMPANION",
-          idType: "DIGILOCKER",
-          idLastFour: idLastFour || "1234",
+          idType,
+          idNumber,
+          idDocUrl: idDocDataUrl,
+          selfieUrl: photoDataUrl,
           city,
         }),
-      }).catch(() => {});
+      });
+      const kycData = await kycRes.json();
+      if (!kycRes.ok) {
+        throw new Error(kycData.error || "KYC verification submission failed.");
+      }
 
       setSubmitted(true);
     } catch (err) {
@@ -134,14 +211,14 @@ export default function BecomeCompanionPage() {
         <div className="mt-6 rounded-3xl border border-[#0F172A]/10 bg-white p-6 shadow-xs">
           {submitted ? (
             <div className="py-8 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E6F7F5] text-[#0D9488]">
-                <CheckCircle2 className="h-8 w-8" />
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+                <ShieldAlert className="h-8 w-8" />
               </div>
               <h1 className="mt-4 text-xl font-bold text-[#0F172A]">
-                Your Companion Profile Is Live!
+                Profile Submitted — Pending KYC Verification
               </h1>
               <p className="mt-2 text-xs leading-relaxed text-[#475569]">
-                <strong>{name}</strong> is now listed on VibeMate Explore, and your KYC has been submitted for Admin verification.
+                <strong>{name}</strong> is saved and hidden from public Explore until VibeMate Head Admin verifies your Govt ID &amp; Live Selfie. Check status in your Companion Portal.
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2.5">
                 <Link
@@ -344,25 +421,98 @@ export default function BecomeCompanionPage() {
                   />
                 </div>
 
-                <div>
-                  <label htmlFor="comp-kyc" className="text-xs font-semibold text-[#0F172A]">
-                    Aadhaar / DigiLocker Last 4 Digits
-                  </label>
-                  <input
-                    id="comp-kyc"
-                    required
-                    maxLength={4}
-                    value={idLastFour}
-                    onChange={(e) => setIdLastFour(e.target.value)}
-                    placeholder="Last 4 digits only"
-                    className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 font-mono text-xs outline-none"
-                  />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <label htmlFor="comp-id-type" className="text-xs font-semibold text-[#0F172A]">
+                      Govt ID Type
+                    </label>
+                    <select
+                      id="comp-id-type"
+                      value={idType}
+                      onChange={(e) => setIdType(e.target.value as "AADHAAR" | "PAN" | "DIGILOCKER")}
+                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 bg-white px-3.5 py-2.5 text-xs outline-none"
+                    >
+                      <option value="AADHAAR">Aadhaar (12-digit Verhoeff)</option>
+                      <option value="PAN">PAN Card (10-char)</option>
+                      <option value="DIGILOCKER">DigiLocker ID</option>
+                    </select>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="comp-kyc" className="text-xs font-semibold text-[#0F172A]">
+                      {idType === "AADHAAR"
+                        ? "12-Digit Aadhaar Number (Checksum Verified, Only Last 4 Stored)"
+                        : idType === "PAN"
+                        ? "10-Character PAN Number (e.g. ABCDE1234F)"
+                        : "DigiLocker Document URI / ID"}
+                    </label>
+                    <input
+                      id="comp-kyc"
+                      required
+                      maxLength={idType === "AADHAAR" ? 14 : idType === "PAN" ? 10 : 32}
+                      value={idNumber}
+                      onChange={(e) => setIdNumber(e.target.value)}
+                      placeholder={
+                        idType === "AADHAAR"
+                          ? "Enter 12-digit Aadhaar (math-verified)"
+                          : idType === "PAN"
+                          ? "ABCDE1234F"
+                          : "Enter DigiLocker URI / ID"
+                      }
+                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 font-mono text-xs outline-none"
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label htmlFor="selfie-upload" className="text-xs font-semibold text-[#0F172A]">
-                    Original Profile Photo (JPG, PNG, WebP • Max 2 MB)
+                  <label htmlFor="id-doc-upload" className="text-xs font-semibold text-[#0F172A]">
+                    Upload Govt ID Front Photo (Required for Admin Match)
                   </label>
+                  <input
+                    id="id-doc-upload"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleIdDocChange}
+                    className="mt-1 block w-full rounded-2xl border border-[#0F172A]/15 bg-[#F7F8FA] px-3 py-2 text-xs text-[#0F172A] file:mr-3 file:rounded-xl file:border-0 file:bg-[#0D9488] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                  />
+                  {idDocFileName && (
+                    <p className="mt-1 text-[11px] font-medium text-[#0D9488]">
+                      Govt ID attached: {idDocFileName}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between">
+                    <label htmlFor="selfie-upload" className="text-xs font-semibold text-[#0F172A]">
+                      Live Selfie / Original Profile Photo (Required)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={startLiveSelfieCamera}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#EEF2FF] px-3 py-1 text-[11px] font-semibold text-[#4F46E5]"
+                    >
+                      <Camera className="h-3.5 w-3.5" />
+                      Take Live Selfie
+                    </button>
+                  </div>
+                  {cameraOpen && (
+                    <div className="mt-2 overflow-hidden rounded-2xl border border-[#4F46E5]/30 bg-black p-2 text-center">
+                      <video
+                        ref={videoRef}
+                        autoPlay
+                        playsInline
+                        muted
+                        className="mx-auto max-h-56 rounded-xl"
+                      />
+                      <button
+                        type="button"
+                        onClick={captureLiveSelfie}
+                        className="mt-2 rounded-xl bg-[#0D9488] px-4 py-1.5 text-xs font-semibold text-white"
+                      >
+                        Capture Selfie
+                      </button>
+                    </div>
+                  )}
                   <input
                     id="selfie-upload"
                     type="file"
@@ -375,7 +525,7 @@ export default function BecomeCompanionPage() {
                   )}
                   {selfieFileName && !fileError && (
                     <p className="mt-1 text-[11px] font-medium text-[#0D9488]">
-                      Verified image ready: {selfieFileName}
+                      Verified selfie ready: {selfieFileName}
                     </p>
                   )}
                 </div>
@@ -410,7 +560,9 @@ export default function BecomeCompanionPage() {
                       setHeadline("");
                       setBio("");
                       setHourlyRate("899");
-                      setIdLastFour("");
+                      setIdNumber("");
+                      setIdDocFileName("");
+                      setIdDocDataUrl("");
                       setSelfieFileName("");
                       setPhotoDataUrl("");
                       setConsentChecked(false);

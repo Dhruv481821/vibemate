@@ -10,11 +10,14 @@ import {
 export interface KycRecord {
   id: string;
   userId: string;
+  companionId?: string;
   userName: string;
   phone: string;
   role: "GUEST" | "COMPANION";
   idType: "AADHAAR" | "PAN" | "DIGILOCKER";
   idLastFour: string;
+  idDocUrl?: string;
+  selfieUrl?: string;
   city: string;
   status: "UNDER_REVIEW" | "VERIFIED" | "REJECTED";
   submittedAt: string;

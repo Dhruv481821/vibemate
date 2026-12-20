@@ -46,6 +46,7 @@ export interface Companion {
   availableNow: boolean;
   verifiedId: boolean;
   selfieVerified: boolean;
+  kycStatus?: "UNDER_REVIEW" | "VERIFIED" | "REJECTED";
   languages: string[];
   categories: CategoryId[];
   interests: string[];

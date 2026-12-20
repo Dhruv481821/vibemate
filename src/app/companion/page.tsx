@@ -140,10 +140,22 @@ export default function CompanionDashboardPage() {
                     <h1 className="text-base font-bold text-[#0F172A]">
                       {data.companion.name}
                     </h1>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F7F5] px-2 py-0.5 text-[10px] font-semibold text-[#0D9488]">
-                      <ShieldCheck className="h-3 w-3" />
-                      KYC Verified
-                    </span>
+                    {data.companion.verifiedId ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F7F5] px-2 py-0.5 text-[10px] font-semibold text-[#0D9488]">
+                        <ShieldCheck className="h-3 w-3" />
+                        KYC Verified
+                      </span>
+                    ) : data.companion.kycStatus === "REJECTED" ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700">
+                        <XCircle className="h-3 w-3" />
+                        KYC Rejected
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                        <Clock className="h-3 w-3" />
+                        KYC Under Review (Hidden from Explore)
+                      </span>
+                    )}
                   </div>
                   <p className="mt-0.5 text-xs text-[#475569]">
                     {data.companion.area}, {data.companion.city} •{" "}

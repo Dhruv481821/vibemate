@@ -6,8 +6,9 @@ import type { CategoryId, Companion } from "@/data/companions";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const store = getStore();
+  const includePending = req.nextUrl.searchParams.get("includePending") === "true";
   const sql = await ensureNeonTables();
 
   if (sql) {
@@ -27,13 +28,18 @@ export async function GET() {
           public_spots TEXT NOT NULL,
           bill_rule TEXT NOT NULL DEFAULT 'Split / Dutch',
           photo_url TEXT NOT NULL,
+          kyc_status TEXT NOT NULL DEFAULT 'UNDER_REVIEW',
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
+      await sql`ALTER TABLE vm_companions ADD COLUMN IF NOT EXISTS kyc_status TEXT NOT NULL DEFAULT 'UNDER_REVIEW'`;
       const rows = await sql`SELECT * FROM vm_companions ORDER BY created_at DESC`;
       const existingIds = new Set(store.companions.map((c) => c.id));
       for (const r of rows) {
         const id = String(r.id);
+        const kycStatus = (r.kyc_status === "VERIFIED" || r.kyc_status === "REJECTED"
+          ? r.kyc_status
+          : "UNDER_REVIEW") as Companion["kycStatus"];
         if (!existingIds.has(id)) {
           store.companions.unshift({
             id,
@@ -48,8 +54,9 @@ export async function GET() {
             reviewCount: 0,
             reliabilityScore: 100,
             availableNow: true,
-            verifiedId: true,
-            selfieVerified: true,
+            verifiedId: kycStatus === "VERIFIED",
+            selfieVerified: kycStatus === "VERIFIED",
+            kycStatus,
             languages: String(r.languages).split(",").map((s) => s.trim()).filter(Boolean),
             categories: ["coffee", "movies", "events"] as CategoryId[],
             interests: String(r.interests).split(",").map((s) => s.trim()).filter(Boolean),
@@ -65,8 +72,12 @@ export async function GET() {
     }
   }
 
+  const visibleCompanions = includePending
+    ? store.companions
+    : store.companions.filter((c) => c.verifiedId);
+
   return NextResponse.json(
-    { companions: store.companions },
+    { companions: visibleCompanions },
     { headers: { "Cache-Control": "no-store, max-age=0" } }
   );
 }
@@ -131,8 +142,9 @@ export async function POST(req: NextRequest) {
     reviewCount: 0,
     reliabilityScore: 100,
     availableNow: true,
-    verifiedId: true,
-    selfieVerified: true,
+    verifiedId: false,
+    selfieVerified: false,
+    kycStatus: "UNDER_REVIEW",
     languages,
     categories: ["coffee", "movies", "events", "tour"],
     interests,
@@ -163,12 +175,14 @@ export async function POST(req: NextRequest) {
           public_spots TEXT NOT NULL,
           bill_rule TEXT NOT NULL DEFAULT 'Split / Dutch',
           photo_url TEXT NOT NULL,
+          kyc_status TEXT NOT NULL DEFAULT 'UNDER_REVIEW',
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
+      await sql`ALTER TABLE vm_companions ADD COLUMN IF NOT EXISTS kyc_status TEXT NOT NULL DEFAULT 'UNDER_REVIEW'`;
       await sql`
-        INSERT INTO vm_companions (id, name, age, city, area, headline, bio, hourly_rate, languages, interests, public_spots, bill_rule, photo_url)
-        VALUES (${id}, ${name}, ${age}, ${city}, ${area}, ${headline}, ${newCompanion.bio}, ${hourlyRate}, ${languages.join(", ")}, ${interests.join(", ")}, ${publicSpots.join(", ")}, ${billRule}, ${photoUrl})
+        INSERT INTO vm_companions (id, name, age, city, area, headline, bio, hourly_rate, languages, interests, public_spots, bill_rule, photo_url, kyc_status)
+        VALUES (${id}, ${name}, ${age}, ${city}, ${area}, ${headline}, ${newCompanion.bio}, ${hourlyRate}, ${languages.join(", ")}, ${interests.join(", ")}, ${publicSpots.join(", ")}, ${billRule}, ${photoUrl}, 'UNDER_REVIEW')
       `;
     } catch {
       // Non-blocking fallback

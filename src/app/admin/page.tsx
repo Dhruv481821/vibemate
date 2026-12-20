@@ -303,6 +303,34 @@ export default function AdminDashboardPage() {
                       <p className="mt-1 text-xs text-[#475569]">
                         {item.idType} (•••• {item.idLastFour}) • {item.city} • {item.submittedAt}
                       </p>
+                      {(item.idDocUrl || item.selfieUrl) && (
+                        <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                          {item.selfieUrl && (
+                            <div className="flex items-center gap-2 rounded-xl border border-[#0F172A]/10 bg-white/60 p-1.5 dark:border-white/10 dark:bg-white/5">
+                              <img
+                                src={item.selfieUrl}
+                                alt={`${item.userName} live selfie`}
+                                className="h-12 w-12 rounded-lg object-cover"
+                              />
+                              <span className="pr-1.5 text-[10px] font-semibold text-[#475569]">
+                                Live Selfie
+                              </span>
+                            </div>
+                          )}
+                          {item.idDocUrl && (
+                            <div className="flex items-center gap-2 rounded-xl border border-[#0F172A]/10 bg-white/60 p-1.5 dark:border-white/10 dark:bg-white/5">
+                              <img
+                                src={item.idDocUrl}
+                                alt={`${item.userName} Govt ID`}
+                                className="h-12 w-16 rounded-lg object-cover"
+                              />
+                              <span className="pr-1.5 text-[10px] font-semibold text-[#475569]">
+                                {item.idType} Proof
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     {item.status === "UNDER_REVIEW" && (

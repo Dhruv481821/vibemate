@@ -204,18 +204,14 @@ export default function VibeMateApp() {
 
   return (
     <LayoutGroup>
-      <div className="min-h-screen overflow-x-clip bg-[#F7F8FA]">
-        {/* Effect 6: Background Scale-Down when Booking Sheet is open */}
-        <motion.div
-          animate={{
-            scale: bookingTarget ? 0.96 : 1,
-            borderRadius: bookingTarget ? "24px" : "0px",
-          }}
-          transition={{ type: "spring", damping: 28, stiffness: 280 }}
-          className="mx-auto min-h-screen w-full max-w-6xl origin-top bg-[#F7F8FA]"
+      <div className="min-h-screen w-full overflow-x-clip bg-[#F7F8FA] dark:bg-[#0B0F19]">
+        <div
+          className={`min-h-screen w-full bg-[#F7F8FA] transition-transform duration-300 dark:bg-[#0B0F19] ${
+            bookingTarget ? "scale-[0.98] rounded-3xl" : ""
+          }`}
         >
           {/* Mobile App Navbar (< 768px): [+] — VibeMate — [Hide / ≡] */}
-          <header className="sticky top-0 z-30 border-b border-[#0F172A]/8 bg-[#F7F8FA]/85 px-4 py-3 backdrop-blur-xl md:hidden">
+          <header className="sticky top-0 z-30 border-b border-[#0F172A]/8 bg-[#F7F8FA]/90 px-4 py-3 backdrop-blur-xl dark:border-white/10 dark:bg-[#0B0F19]/90 md:hidden">
             <div className="grid grid-cols-3 items-center">
               <div className="flex justify-start">
                 <Link
@@ -266,8 +262,8 @@ export default function VibeMateApp() {
             </div>
           </header>
 
-          {/* Desktop Website Header (>= 768px): Full Professional Navigation */}
-          <header className="sticky top-0 z-30 hidden border-b border-[#0F172A]/8 bg-[#F7F8FA]/90 px-6 py-3.5 backdrop-blur-xl md:block">
+          {/* Desktop Website Header (>= 768px): Full-Width Professional Navigation */}
+          <header className="sticky top-0 z-30 hidden w-full border-b border-[#0F172A]/8 bg-[#F7F8FA]/95 px-6 py-3.5 backdrop-blur-xl dark:border-white/10 dark:bg-[#0B0F19]/95 lg:px-12 md:block">
             <div className="flex items-center justify-between gap-6">
               <VibeMateLogo size="sm" showTagline />
 
@@ -337,8 +333,8 @@ export default function VibeMateApp() {
             </div>
           </header>
 
-          {/* Main Content */}
-          <main className="px-4 pt-4 md:px-6 md:pt-6">
+          {/* Main Content (Full Width on Desktop, Clean Padding on Mobile) */}
+          <main className="w-full px-4 pt-4 md:px-6 md:pt-6 lg:px-12">
             {activeTab === "search" && (
               <div className="space-y-4 pb-28">
                 {/* Dedicated Search Page: Search Input + City Filter */}
@@ -387,13 +383,14 @@ export default function VibeMateApp() {
 
                 {/* Companion Results */}
                 {isLoadingFilter ? (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <CompanionCardSkeleton />
                     <CompanionCardSkeleton />
                     <CompanionCardSkeleton />
                     <CompanionCardSkeleton />
                   </div>
                 ) : filteredCompanions.length > 0 ? (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {filteredCompanions.map((companion) => (
                       <CompanionCard
                         key={companion.id}
@@ -423,7 +420,7 @@ export default function VibeMateApp() {
             {activeTab === "explore" && (
               <div className="space-y-5 pb-28 md:pb-12">
                 {/* Desktop Website Editorial Header Banner (Hidden on Mobile App) */}
-                <div className="hidden items-center justify-between gap-6 rounded-3xl border border-[#0F172A]/8 bg-gradient-to-r from-white via-[#F8FAFC] to-[#EEF2FF] p-6 shadow-2xs md:flex">
+                <div className="hidden items-center justify-between gap-6 rounded-3xl border border-[#0F172A]/8 bg-gradient-to-r from-white via-[#F8FAFC] to-[#EEF2FF] p-7 shadow-2xs dark:border-white/10 dark:from-[#111827] dark:via-[#131B2E] dark:to-[#1E1B4B] md:flex">
                   <div>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F7F5] px-3 py-1 text-[11px] font-semibold text-[#0D9488]">
                       <ShieldCheck className="h-3.5 w-3.5" />
@@ -489,13 +486,14 @@ export default function VibeMateApp() {
 
                 {/* Companion Grid with Effect 12 Warm Skeleton Shimmer */}
                 {isLoadingFilter ? (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <CompanionCardSkeleton />
                     <CompanionCardSkeleton />
                     <CompanionCardSkeleton />
                     <CompanionCardSkeleton />
                   </div>
                 ) : filteredCompanions.length > 0 ? (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {filteredCompanions.map((companion) => (
                       <CompanionCard
                         key={companion.id}
@@ -645,7 +643,7 @@ export default function VibeMateApp() {
               })}
             </div>
           </nav>
-        </motion.div>
+        </div>
 
         {/* Modals & Sheets */}
         <AnimatePresence>

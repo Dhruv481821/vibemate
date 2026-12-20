@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
@@ -17,6 +17,7 @@ import {
   Menu,
   Phone,
   Mail,
+  Sparkles,
 } from "lucide-react";
 import {
   BookingItem,
@@ -45,7 +46,7 @@ const NAV_ITEMS: { id: TabId; label: string; icon: React.ComponentType<{ classNa
   { id: "explore", label: "Explore", icon: Compass },
   { id: "bookings", label: "Meetups", icon: CalendarCheck2 },
   { id: "chat", label: "Chat", icon: MessageCircleHeart },
-  { id: "safety", label: "Rules", icon: ShieldCheck },
+  { id: "safety", label: "Profile", icon: UserCheck },
 ];
 
 export default function VibeMateApp() {
@@ -58,7 +59,19 @@ export default function VibeMateApp() {
   const [vibePassActive, setVibePassActive] = useState(false);
   const [isLoadingFilter, setIsLoadingFilter] = useState(false);
 
+  const [companionsList, setCompanionsList] = useState<Companion[]>(COMPANIONS);
   const [selectedCompanion, setSelectedCompanion] = useState<Companion | null>(null);
+
+  useEffect(() => {
+    fetch("/api/companions")
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d.companions) && d.companions.length > 0) {
+          setCompanionsList(d.companions);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [bookingTarget, setBookingTarget] = useState<Companion | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -73,7 +86,7 @@ export default function VibeMateApp() {
   };
 
   const filteredCompanions = useMemo(() => {
-    return COMPANIONS.filter((c) => {
+    return companionsList.filter((c) => {
       const cityMatch = selectedCity === "All Cities" || c.city === selectedCity;
       const catMatch =
         selectedCategory === "all" || c.categories.includes(selectedCategory);
@@ -267,8 +280,15 @@ export default function VibeMateApp() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F7F5] px-2.5 py-1 text-[11px] font-semibold text-[#0D9488]">
                       <ShieldCheck className="h-3.5 w-3.5" />
-                      100% Platonic • 18+ KYC Verified • Public Places Only
+                      100% Platonic • 18+ KYC • Public Places Only
                     </span>
+                    <Link
+                      href="/become-companion"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#4F46E5] px-3 py-1 text-[11px] font-semibold text-white shadow-xs hover:bg-[#4338CA]"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      Create BF Profile
+                    </Link>
                   </div>
                   <h1 className="mt-2.5 font-serif text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">
                     Good company, zero awkwardness.

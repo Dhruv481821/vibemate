@@ -2,18 +2,28 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Sparkles } from "lucide-react";
 import { VibeMateLogo } from "@/components/VibeMateLogo";
 
 export default function BecomeCompanionPage() {
   const [name, setName] = useState("");
+  const [age, setAge] = useState("24");
   const [city, setCity] = useState("Bengaluru");
   const [area, setArea] = useState("");
+  const [headline, setHeadline] = useState("");
+  const [bio, setBio] = useState("");
   const [hourlyRate, setHourlyRate] = useState("899");
+  const [interests, setInterests] = useState("Coffee, Movies, City Walks");
+  const [publicSpots, setPublicSpots] = useState("Third Wave Coffee, Central Mall");
+  const [languages, setLanguages] = useState("English, Hindi");
+  const [billRule, setBillRule] = useState<"Split / Dutch" | "Guest Covers Basic">("Split / Dutch");
   const [idLastFour, setIdLastFour] = useState("");
   const [selfieFileName, setSelfieFileName] = useState("");
+  const [photoDataUrl, setPhotoDataUrl] = useState("");
   const [fileError, setFileError] = useState("");
+  const [formError, setFormError] = useState("");
   const [consentChecked, setConsentChecked] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -31,22 +41,66 @@ export default function BecomeCompanionPage() {
       return;
     }
     setSelfieFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setPhotoDataUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await fetch("/api/kyc", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        userName: name,
-        role: "COMPANION",
-        idType: "DIGILOCKER",
-        idLastFour: idLastFour || "1234",
-        city,
-      }),
-    });
-    setSubmitted(true);
+    setFormError("");
+    if (Number(age) < 18) {
+      setFormError("You must be 18 or older to create a companion profile.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const [compRes, kycRes] = await Promise.all([
+        fetch("/api/companions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            age: Number(age),
+            city,
+            area,
+            headline,
+            bio,
+            hourlyRate: Number(hourlyRate),
+            interests,
+            publicSpots,
+            languages,
+            billRule,
+            photoUrl: photoDataUrl,
+          }),
+        }),
+        fetch("/api/kyc", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userName: name,
+            role: "COMPANION",
+            idType: "DIGILOCKER",
+            idLastFour: idLastFour || "1234",
+            city,
+          }),
+        }),
+      ]);
+
+      const compData = await compRes.json();
+      if (!compRes.ok || !kycRes.ok) {
+        throw new Error(compData.error || "Could not create profile.");
+      }
+      setSubmitted(true);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -55,114 +109,245 @@ export default function BecomeCompanionPage() {
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#0F172A]/10 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F172A]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#0F172A]/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F172A]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to App
+            Back to Explore
           </Link>
           <VibeMateLogo size="sm" />
         </div>
 
-        <div className="mt-6 rounded-3xl border border-[#0F172A]/8 bg-white p-6 shadow-xs">
+        <div className="mt-6 rounded-3xl border border-[#0F172A]/10 bg-white p-6 shadow-xs">
           {submitted ? (
             <div className="py-8 text-center">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E6F7F5] text-[#0D9488]">
                 <CheckCircle2 className="h-8 w-8" />
               </div>
               <h1 className="mt-4 text-xl font-bold text-[#0F172A]">
-                Application Sent to Verification Queue
+                Your Companion Profile Is Live!
               </h1>
               <p className="mt-2 text-xs leading-relaxed text-[#475569]">
-                Your DigiLocker KYC & profile are now visible in the{" "}
-                <Link href="/admin" className="font-semibold text-[#4F46E5] underline">
-                  Admin KYC Queue
-                </Link>
-                . Once approved, you’ll earn 80% per verified meetup.
+                <strong>{name}</strong> is now listed on VibeMate Explore, and your KYC has been submitted for Admin verification.
               </p>
+              <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                <Link
+                  href="/"
+                  className="rounded-2xl bg-[#4F46E5] px-5 py-2.5 text-xs font-semibold text-white"
+                >
+                  View in Explore
+                </Link>
+                <Link
+                  href="/companion"
+                  className="rounded-2xl border border-[#0F172A]/15 px-5 py-2.5 text-xs font-semibold text-[#0F172A]"
+                >
+                  Open Companion Portal
+                </Link>
+              </div>
             </div>
           ) : (
             <>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2FF] px-3 py-1 text-[11px] font-semibold text-[#4F46E5]">
                 <Sparkles className="h-3.5 w-3.5" />
-                Earn 80% Payout • 100% Platonic & Safe
+                Earn 80% Payout • 100% Platonic &amp; Public Venues
               </span>
               <h1 className="mt-3 text-2xl font-bold text-[#0F172A]">
-                Apply as a Verified Companion
+                Create Your Companion Profile
               </h1>
               <p className="mt-1 text-xs text-[#475569]">
-                Apply to join VibeMate’s platonic companionship network. 18+ KYC & public-place meetups mandatory.
+                List yourself as a verified platonic companion so guests can discover and book you.
               </p>
 
+              {formError && (
+                <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                  {formError}
+                </p>
+              )}
+
               <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="text-xs font-semibold text-[#0F172A]">Full Name</label>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="sm:col-span-2">
+                    <label htmlFor="comp-name" className="text-xs font-semibold text-[#0F172A]">
+                      Full Name
+                    </label>
                     <input
+                      id="comp-name"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Siddharth Rao"
-                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/10 px-3.5 py-2.5 text-xs outline-none focus:border-[#4F46E5]"
+                      placeholder="Your display name"
+                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-[#0F172A]">City</label>
+                    <label htmlFor="comp-age" className="text-xs font-semibold text-[#0F172A]">
+                      Age (18+)
+                    </label>
+                    <input
+                      id="comp-age"
+                      type="number"
+                      min={18}
+                      max={65}
+                      required
+                      value={age}
+                      onChange={(e) => setAge(e.target.value)}
+                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="comp-city" className="text-xs font-semibold text-[#0F172A]">
+                      City
+                    </label>
                     <select
+                      id="comp-city"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/10 px-3.5 py-2.5 text-xs outline-none focus:border-[#4F46E5]"
+                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none"
                     >
                       <option>Bengaluru</option>
                       <option>Mumbai</option>
                       <option>Delhi NCR</option>
                     </select>
                   </div>
+                  <div>
+                    <label htmlFor="comp-area" className="text-xs font-semibold text-[#0F172A]">
+                      Locality / Area
+                    </label>
+                    <input
+                      id="comp-area"
+                      required
+                      value={area}
+                      onChange={(e) => setArea(e.target.value)}
+                      placeholder="e.g. Indiranagar / Bandra"
+                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="comp-headline" className="text-xs font-semibold text-[#0F172A]">
+                    Short Headline
+                  </label>
+                  <input
+                    id="comp-headline"
+                    required
+                    value={headline}
+                    onChange={(e) => setHeadline(e.target.value)}
+                    placeholder="Coffee lover, movie buff & respectful +1"
+                    className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="comp-bio" className="text-xs font-semibold text-[#0F172A]">
+                    About You
+                  </label>
+                  <textarea
+                    id="comp-bio"
+                    rows={2}
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    placeholder="Share your vibe, hobbies, and what kind of meetups you enjoy..."
+                    className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="text-xs font-semibold text-[#0F172A]">Locality / Area</label>
-                    <input
-                      required
-                      value={area}
-                      onChange={(e) => setArea(e.target.value)}
-                      placeholder="e.g. Indiranagar"
-                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/10 px-3.5 py-2.5 text-xs outline-none focus:border-[#4F46E5]"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-[#0F172A]">
+                    <label htmlFor="comp-rate" className="text-xs font-semibold text-[#0F172A]">
                       Hourly Rate (₹)
                     </label>
                     <input
+                      id="comp-rate"
                       type="number"
                       min={499}
                       max={5000}
                       required
                       value={hourlyRate}
                       onChange={(e) => setHourlyRate(e.target.value)}
-                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/10 px-3.5 py-2.5 text-xs outline-none focus:border-[#4F46E5]"
+                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="comp-bill" className="text-xs font-semibold text-[#0F172A]">
+                      Meetup Bill Rule
+                    </label>
+                    <select
+                      id="comp-bill"
+                      value={billRule}
+                      onChange={(e) =>
+                        setBillRule(
+                          e.target.value === "Guest Covers Basic"
+                            ? "Guest Covers Basic"
+                            : "Split / Dutch"
+                        )
+                      }
+                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none"
+                    >
+                      <option value="Split / Dutch">Split / Dutch</option>
+                      <option value="Guest Covers Basic">Guest Covers Basic</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="comp-interests" className="text-xs font-semibold text-[#0F172A]">
+                      Interests (comma-separated)
+                    </label>
+                    <input
+                      id="comp-interests"
+                      value={interests}
+                      onChange={(e) => setInterests(e.target.value)}
+                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="comp-langs" className="text-xs font-semibold text-[#0F172A]">
+                      Languages
+                    </label>
+                    <input
+                      id="comp-langs"
+                      value={languages}
+                      onChange={(e) => setLanguages(e.target.value)}
+                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-[#0F172A]">
+                  <label htmlFor="comp-spots" className="text-xs font-semibold text-[#0F172A]">
+                    Preferred Public Meetup Spots (comma-separated)
+                  </label>
+                  <input
+                    id="comp-spots"
+                    required
+                    value={publicSpots}
+                    onChange={(e) => setPublicSpots(e.target.value)}
+                    className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="comp-kyc" className="text-xs font-semibold text-[#0F172A]">
                     Aadhaar / DigiLocker Last 4 Digits
                   </label>
                   <input
+                    id="comp-kyc"
                     required
                     maxLength={4}
                     value={idLastFour}
                     onChange={(e) => setIdLastFour(e.target.value)}
-                    placeholder="e.g. 7821"
-                    className="mt-1 w-full rounded-2xl border border-[#0F172A]/10 px-3.5 py-2.5 font-mono text-xs outline-none focus:border-[#4F46E5]"
+                    placeholder="Last 4 digits only"
+                    className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 font-mono text-xs outline-none"
                   />
                 </div>
 
                 <div>
                   <label htmlFor="selfie-upload" className="text-xs font-semibold text-[#0F172A]">
-                    Original Selfie / Profile Photo (JPG, PNG, WebP • Max 2 MB)
+                    Original Profile Photo (JPG, PNG, WebP • Max 2 MB)
                   </label>
                   <input
                     id="selfie-upload"
@@ -194,7 +379,7 @@ export default function BecomeCompanionPage() {
                     <Link href="/legal#terms" className="font-semibold text-[#4F46E5] underline">
                       Contractor Terms
                     </Link>{" "}
-                    &{" "}
+                    &amp;{" "}
                     <Link href="/legal#privacy" className="font-semibold text-[#4F46E5] underline">
                       Privacy Policy
                     </Link>
@@ -208,8 +393,12 @@ export default function BecomeCompanionPage() {
                     onClick={() => {
                       setName("");
                       setArea("");
+                      setHeadline("");
+                      setBio("");
                       setHourlyRate("899");
                       setIdLastFour("");
+                      setSelfieFileName("");
+                      setPhotoDataUrl("");
                       setConsentChecked(false);
                     }}
                     className="rounded-2xl border border-[#0F172A]/15 bg-white px-4 py-3.5 text-xs font-semibold text-[#0F172A]"
@@ -218,10 +407,10 @@ export default function BecomeCompanionPage() {
                   </button>
                   <button
                     type="submit"
-                    disabled={!consentChecked}
+                    disabled={loading || !consentChecked}
                     className="flex-1 rounded-2xl bg-[#4F46E5] py-3.5 text-xs font-semibold text-white shadow-md shadow-[#4F46E5]/25 disabled:opacity-50"
                   >
-                    Submit Application & KYC
+                    {loading ? "Publishing Profile..." : "Publish Companion Profile"}
                   </button>
                 </div>
               </form>

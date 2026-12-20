@@ -45,6 +45,30 @@ export function SafetyProfileView({
   };
   return (
     <div className="space-y-5 pb-28">
+      {/* Create / List Yourself as a Companion CTA */}
+      <div className="rounded-3xl border border-[#4F46E5]/20 bg-gradient-to-r from-[#EEF2FF] to-white p-4 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#4F46E5] px-2.5 py-0.5 text-[10px] font-bold text-white">
+              <Sparkles className="h-3 w-3" />
+              LIST YOURSELF • EARN 80%
+            </span>
+            <h3 className="mt-2 text-sm font-bold text-[#0F172A]">
+              Want to list yourself as a Companion?
+            </h3>
+            <p className="mt-0.5 text-xs text-[#475569]">
+              Create your verified profile in 1 minute so guests can find &amp; book you.
+            </p>
+          </div>
+          <Link
+            href="/become-companion"
+            className="rounded-2xl bg-[#4F46E5] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#4338CA]"
+          >
+            Create Profile
+          </Link>
+        </div>
+      </div>
+
       {/* Guest KYC Card */}
       <div className="rounded-3xl border border-[#0F172A]/8 bg-white p-4 shadow-xs">
         <div className="flex items-center justify-between">

@@ -154,7 +154,26 @@ async function run() {
   );
   console.log("PASS 10: Razorpay webhook signature guard");
 
-  console.log("\nAll 10 VibeMate security & smoke tests PASSED.");
+  // 11. Live Companion Profile Creation (/api/companions)
+  const createComp = await fetch(`${BASE}/api/companions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: "Arjun Test",
+      age: 25,
+      city: "Bengaluru",
+      area: "HSR Layout",
+      headline: "Coffee & coding buddy",
+      hourlyRate: 799,
+      publicSpots: "Third Wave Coffee HSR",
+    }),
+  }).then((r) => r.json());
+  assert.equal(createComp.ok, true);
+  const listComp = await fetch(`${BASE}/api/companions`).then((r) => r.json());
+  assert.ok(listComp.companions.some((c) => c.name === "Arjun Test"));
+  console.log("PASS 11: Live Companion Profile Creation & Explore Listing");
+
+  console.log("\nAll 11 VibeMate security & smoke tests PASSED.");
 }
 
 run().catch((err) => {

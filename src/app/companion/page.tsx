@@ -303,36 +303,6 @@ export default function CompanionDashboardPage() {
                 )}
               </div>
             </section>
-
-            {/* Production Integration Status */}
-            <section className="rounded-3xl border border-[#0F172A]/8 bg-white p-5">
-              <h2 className="text-sm font-bold text-[#0F172A]">
-                Production API Integrations
-              </h2>
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                {[
-                  { label: "MSG91 SMS OTP", live: data.integrations.smsOtp },
-                  { label: "Cashfree/Setu KYC", live: data.integrations.kycProvider },
-                  { label: "Razorpay Escrow", live: data.integrations.escrowGateway },
-                ].map((item) => (
-                  <div
-                    key={item.label}
-                    className="flex items-center justify-between rounded-2xl bg-[#F7F8FA] px-3.5 py-2.5 text-xs"
-                  >
-                    <span className="font-semibold text-[#0F172A]">{item.label}</span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        item.live
-                          ? "bg-[#E6F7F5] text-[#0D9488]"
-                          : "bg-[#EEF2FF] text-[#4F46E5]"
-                      }`}
-                    >
-                      {item.live ? "LIVE" : "SANDBOX"}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
           </>
         )}
       </div>

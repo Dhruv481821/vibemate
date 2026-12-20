@@ -22,8 +22,6 @@ import {
 } from "lucide-react";
 import {
   BookingItem,
-  CATEGORIES,
-  CategoryId,
   ChatMessage,
   CITIES,
   COMPANIONS,
@@ -54,7 +52,8 @@ const NAV_ITEMS: { id: TabId; label: string; icon: React.ComponentType<{ classNa
 export default function VibeMateApp() {
   const [activeTab, setActiveTab] = useState<TabId>("explore");
   const [selectedCity, setSelectedCity] = useState<string>("All Cities");
-  const [selectedCategory, setSelectedCategory] = useState<CategoryId>("all");
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const [underBudget, setUnderBudget] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [privacyMode, setPrivacyMode] = useState(false);
   const [discreetNotifications, setDiscreetNotifications] = useState(true);
@@ -113,17 +112,17 @@ export default function VibeMateApp() {
   const filteredCompanions = useMemo(() => {
     return companionsList.filter((c) => {
       const cityMatch = selectedCity === "All Cities" || c.city === selectedCity;
-      const catMatch =
-        selectedCategory === "all" || c.categories.includes(selectedCategory);
+      const availMatch = !onlyAvailable || c.availableNow;
+      const budgetMatch = !underBudget || c.hourlyRate <= 1000;
       const q = searchQuery.trim().toLowerCase();
       const queryMatch =
         !q ||
         c.name.toLowerCase().includes(q) ||
         c.area.toLowerCase().includes(q) ||
-        c.interests.some((i) => i.toLowerCase().includes(q));
-      return cityMatch && catMatch && queryMatch;
+        c.city.toLowerCase().includes(q);
+      return cityMatch && availMatch && budgetMatch && queryMatch;
     });
-  }, [selectedCity, selectedCategory, searchQuery]);
+  }, [companionsList, selectedCity, onlyAvailable, underBudget, searchQuery]);
 
   const handleConfirmBooking = (newBooking: BookingItem) => {
     setBookings((prev) => [newBooking, ...prev]);
@@ -207,7 +206,7 @@ export default function VibeMateApp() {
     <LayoutGroup>
       <div className="min-h-screen w-full overflow-x-clip bg-[#F7F8FA] dark:bg-black">
         <div
-          className={`min-h-screen w-full bg-[#F7F8FA] transition-transform duration-300 dark:bg-black ${
+          className={`flex min-h-screen w-full flex-col bg-[#F7F8FA] transition-transform duration-300 dark:bg-black ${
             bookingTarget ? "scale-[0.98] rounded-3xl" : ""
           }`}
         >
@@ -346,7 +345,7 @@ export default function VibeMateApp() {
           </header>
 
           {/* Main Content (Full Width on Desktop, Clean Padding on Mobile) */}
-          <main className="w-full px-4 pt-4 md:px-6 md:pt-6 lg:px-12">
+          <main className="w-full flex-1 px-4 pt-4 md:px-6 md:pt-6 lg:px-12">
             {activeTab === "search" && (
               <div className="space-y-4 pb-28">
                 {/* Dedicated Search Page: Search Input + City Filter */}
@@ -464,16 +463,16 @@ export default function VibeMateApp() {
                   </div>
                 </div>
 
-                {/* Effect 5: Sliding Liquid Pill Indicator (Category Filter) */}
-                <div className="flex flex-wrap gap-1.5 py-1">
-                  {CATEGORIES.map((cat) => {
-                    const active = selectedCategory === cat.id;
+                {/* Location & Availability Filters (What Matters Most: Where He Lives, Availability, Budget) */}
+                <div className="flex flex-wrap items-center gap-2 py-1">
+                  {CITIES.map((city) => {
+                    const active = selectedCity === city;
                     return (
                       <button
-                        key={cat.id}
+                        key={city}
                         type="button"
                         onClick={() =>
-                          triggerFilterShimmer(() => setSelectedCategory(cat.id))
+                          triggerFilterShimmer(() => setSelectedCity(city))
                         }
                         className={`relative shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
                           active ? "text-white" : "text-[#475569] hover:text-[#0F172A]"
@@ -481,19 +480,47 @@ export default function VibeMateApp() {
                       >
                         {active && (
                           <motion.span
-                            layoutId="categoryPill"
+                            layoutId="cityPill"
                             transition={{
                               type: "spring",
                               stiffness: 380,
                               damping: 30,
                             }}
-                            className="absolute inset-0 rounded-full bg-[#0F172A]"
+                            className="absolute inset-0 rounded-full bg-[#0F172A] dark:bg-[#4F46E5]"
                           />
                         )}
-                        <span className="relative z-10">{cat.label}</span>
+                        <span className="relative z-10">{city}</span>
                       </button>
                     );
                   })}
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      triggerFilterShimmer(() => setOnlyAvailable((v) => !v))
+                    }
+                    className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                      onlyAvailable
+                        ? "border-[#0D9488] bg-[#0D9488] text-white"
+                        : "border-[#0F172A]/12 bg-white text-[#475569]"
+                    }`}
+                  >
+                    Available Today
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      triggerFilterShimmer(() => setUnderBudget((v) => !v))
+                    }
+                    className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                      underBudget
+                        ? "border-[#4F46E5] bg-[#4F46E5] text-white"
+                        : "border-[#0F172A]/12 bg-white text-[#475569]"
+                    }`}
+                  >
+                    Under ₹1,000/hr
+                  </button>
                 </div>
 
                 {/* Companion Grid with Effect 12 Warm Skeleton Shimmer */}
@@ -529,45 +556,6 @@ export default function VibeMateApp() {
                     </Link>
                   </div>
                 )}
-
-                {/* Responsive Footer: Compact on Mobile, Multi-Column Website Footer on Desktop */}
-                <footer className="rounded-3xl border border-[#0F172A]/8 bg-white/95 p-5 text-[11px] text-[#475569]">
-                  <div className="grid grid-cols-1 gap-5 text-center md:grid-cols-3 md:text-left">
-                    <div className="space-y-1.5">
-                      <p className="text-sm font-bold text-[#0F172A]">
-                        Vibe<span className="text-[#4F46E5]">Mate</span>
-                      </p>
-                      <p className="text-xs leading-relaxed">
-                        ID-verified platonic companionship &amp; social partner platform. Public meetups only.
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 font-semibold text-[#4F46E5] md:flex-col md:justify-start">
-                      <Link href="/legal#privacy" className="hover:underline">Privacy Policy</Link>
-                      <Link href="/legal#terms" className="hover:underline">Terms &amp; Conditions</Link>
-                      <Link href="/legal#refund-policy" className="hover:underline">Refund Policy</Link>
-                      <Link href="/contact" className="hover:underline">Contact Us</Link>
-                    </div>
-                    <div className="flex flex-col items-center gap-1.5 text-[#0F172A] md:items-start">
-                      <a
-                        href="tel:+918045681200"
-                        className="inline-flex items-center gap-1.5 font-medium hover:text-[#4F46E5]"
-                      >
-                        <Phone className="h-3.5 w-3.5 text-[#0D9488]" />
-                        +91 80 4568 1200
-                      </a>
-                      <a
-                        href="mailto:support@vibemate.in"
-                        className="inline-flex items-center gap-1.5 font-medium hover:text-[#4F46E5]"
-                      >
-                        <Mail className="h-3.5 w-3.5 text-[#4F46E5]" />
-                        support@vibemate.in
-                      </a>
-                      <p className="pt-1 text-[10px] text-[#475569]">
-                        © 2026 VibeMate India. All rights reserved.
-                      </p>
-                    </div>
-                  </div>
-                </footer>
               </div>
             )}
 
@@ -606,6 +594,45 @@ export default function VibeMateApp() {
               />
             )}
           </main>
+
+          {/* Proper Full-Width Edge-to-Edge Website Footer */}
+          <footer className="mt-auto w-full border-t border-[#0F172A]/8 bg-white px-4 py-6 pb-24 text-[11px] text-[#475569] dark:border-white/10 dark:bg-[#0D0D0D] md:px-6 md:pb-8 lg:px-12">
+            <div className="grid grid-cols-1 gap-6 text-center md:grid-cols-3 md:text-left">
+              <div className="space-y-1.5">
+                <p className="text-sm font-bold text-[#0F172A]">
+                  Vibe<span className="text-[#4F46E5]">Mate</span>
+                </p>
+                <p className="text-xs leading-relaxed">
+                  ID-verified platonic companionship &amp; social partner platform. Public meetups only.
+                </p>
+              </div>
+              <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 font-semibold text-[#4F46E5] md:flex-col md:justify-start">
+                <Link href="/legal#privacy" className="hover:underline">Privacy Policy</Link>
+                <Link href="/legal#terms" className="hover:underline">Terms &amp; Conditions</Link>
+                <Link href="/legal#refund-policy" className="hover:underline">Refund Policy</Link>
+                <Link href="/contact" className="hover:underline">Contact Us</Link>
+              </div>
+              <div className="flex flex-col items-center gap-2 text-[#0F172A] md:items-start">
+                <a
+                  href="tel:+918045681200"
+                  className="inline-flex items-center gap-1.5 font-medium hover:text-[#4F46E5]"
+                >
+                  <Phone className="h-3.5 w-3.5 text-[#0D9488]" />
+                  +91 80 4568 1200
+                </a>
+                <a
+                  href="mailto:support@vibemate.in"
+                  className="inline-flex items-center gap-1.5 font-medium hover:text-[#4F46E5]"
+                >
+                  <Mail className="h-3.5 w-3.5 text-[#4F46E5]" />
+                  support@vibemate.in
+                </a>
+                <p className="pt-1 text-[10px] text-[#475569]">
+                  © 2026 VibeMate India. All rights reserved.
+                </p>
+              </div>
+            </div>
+          </footer>
 
           {/* Mobile App Bottom Navigation (Hidden on Desktop Browsers) */}
           <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[#0F172A]/8 bg-[#F7F8FA]/85 px-4 py-2 backdrop-blur-xl md:hidden">

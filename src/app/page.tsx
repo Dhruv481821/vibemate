@@ -38,6 +38,7 @@ import { BookingsAndSafetyView } from "@/components/BookingsAndSafetyView";
 import { MaskedChatView } from "@/components/MaskedChatView";
 import { SafetyProfileView } from "@/components/SafetyProfileView";
 import { AuthKycModal } from "@/components/AuthKycModal";
+import { WelcomeAuthGate } from "@/components/WelcomeAuthGate";
 
 type TabId = "explore" | "bookings" | "chat" | "safety";
 
@@ -73,9 +74,22 @@ export default function VibeMateApp() {
   }, []);
   const [bookingTarget, setBookingTarget] = useState<Companion | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ name: string; phone: string } | null>(null);
   const [bookings, setBookings] = useState<BookingItem[]>(INITIAL_BOOKINGS);
   const [chats, setChats] = useState<Record<string, ChatMessage[]>>(INITIAL_CHATS);
+
+  useEffect(() => {
+    fetch("/api/auth")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.session?.userId) {
+          setCurrentUser({ name: d.session.name, phone: d.session.phone });
+        }
+      })
+      .catch(() => {})
+      .finally(() => setAuthChecked(true));
+  }, []);
 
   const triggerFilterShimmer = (fn: () => void) => {
     setIsLoadingFilter(true);
@@ -145,6 +159,27 @@ export default function VibeMateApp() {
       [companionId]: [...(prev[companionId] ?? []), msg],
     }));
   };
+
+  const handleSignOut = async () => {
+    await fetch("/api/auth", { method: "DELETE" });
+    setCurrentUser(null);
+  };
+
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F8FA]">
+        <VibeMateLogo size="md" showTagline />
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <WelcomeAuthGate
+        onSuccess={(u) => setCurrentUser({ name: u.name, phone: u.phone })}
+      />
+    );
+  }
 
   return (
     <LayoutGroup>
@@ -361,6 +396,7 @@ export default function VibeMateApp() {
                 onToggleVibePass={() => setVibePassActive((v) => !v)}
                 currentUser={currentUser}
                 onOpenAuth={() => setShowAuthModal(true)}
+                onSignOut={handleSignOut}
               />
             )}
           </main>

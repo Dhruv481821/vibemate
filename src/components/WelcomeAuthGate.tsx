@@ -1,0 +1,235 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { ShieldCheck, Smartphone, KeyRound, Lock } from "lucide-react";
+import { VibeMateLogo } from "./VibeMateLogo";
+
+interface WelcomeAuthGateProps {
+  onSuccess: (user: { name: string; phone: string; role: string }) => void;
+}
+
+export function WelcomeAuthGate({ onSuccess }: WelcomeAuthGateProps) {
+  const [step, setStep] = useState<"phone" | "otp">("phone");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [dob, setDob] = useState("");
+  const [otp, setOtp] = useState("");
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState(false);
+  const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const sendOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setInfo("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "send-otp", phone }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to send OTP");
+      setInfo(data.message || "OTP sent.");
+      setStep("otp");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error sending OTP");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const verifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "verify-otp",
+          phone,
+          otp,
+          name,
+          dob,
+          role: "GUEST",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Verification failed");
+      onSuccess({ name, phone: `+91 ${phone}`, role: "GUEST" });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error verifying OTP");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F8FA] px-4 py-8">
+      <div className="w-full max-w-md rounded-[2rem] border border-[#0F172A]/10 bg-white p-6 shadow-xl">
+        <div className="flex items-center justify-between">
+          <VibeMateLogo size="md" showTagline />
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F7F5] px-2.5 py-1 text-[11px] font-semibold text-[#0D9488]">
+            <Lock className="h-3 w-3" />
+            18+ Gate
+          </span>
+        </div>
+
+        <h1 className="mt-5 font-serif text-xl font-bold text-[#0F172A]">
+          {step === "phone" ? "Sign in to enter VibeMate" : "Verify your mobile OTP"}
+        </h1>
+        <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+          100% Platonic Companionship • ID-Verified Members • Public Meetups Only
+        </p>
+
+        {error && (
+          <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+            {error}
+          </p>
+        )}
+        {info && (
+          <p className="mt-3 rounded-xl bg-[#EEF2FF] px-3 py-2 text-xs font-medium text-[#4F46E5]">
+            {info}
+          </p>
+        )}
+
+        {step === "phone" ? (
+          <form onSubmit={sendOtp} className="mt-4 space-y-3">
+            <div>
+              <label htmlFor="gate-name" className="text-xs font-semibold text-[#0F172A]">
+                Full Name
+              </label>
+              <input
+                id="gate-name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your full name"
+                className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 bg-[#F7F8FA] px-3.5 py-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="gate-phone" className="text-xs font-semibold text-[#0F172A]">
+                Mobile Number (+91)
+              </label>
+              <div className="mt-1 flex items-center rounded-2xl border border-[#0F172A]/15 bg-[#F7F8FA] px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-[#4F46E5]">
+                <Smartphone className="mr-2 h-4 w-4 text-[#4F46E5]" />
+                <input
+                  id="gate-phone"
+                  type="tel"
+                  required
+                  maxLength={10}
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="10-digit mobile number"
+                  className="w-full bg-transparent text-xs outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="gate-dob" className="text-xs font-semibold text-[#0F172A]">
+                Date of Birth (18+ Mandatory)
+              </label>
+              <input
+                id="gate-dob"
+                type="date"
+                required
+                value={dob}
+                onChange={(e) => setDob(e.target.value)}
+                className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 bg-[#F7F8FA] px-3.5 py-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+              />
+            </div>
+
+            <label className="flex cursor-pointer items-start gap-2 rounded-2xl bg-[#EEF2FF]/70 p-2.5 text-[11px] text-[#334155]">
+              <input
+                type="checkbox"
+                required
+                checked={ageConfirmed}
+                onChange={(e) => setAgeConfirmed(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[#4F46E5]"
+              />
+              <span>
+                <strong>18+ Age Consent:</strong> I confirm I am 18 years or older.
+              </span>
+            </label>
+
+            <label className="flex cursor-pointer items-start gap-2 rounded-2xl bg-[#EEF2FF]/70 p-2.5 text-[11px] text-[#334155]">
+              <input
+                type="checkbox"
+                required
+                checked={consentAccepted}
+                onChange={(e) => setConsentAccepted(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[#4F46E5]"
+              />
+              <span>
+                I agree to the{" "}
+                <Link href="/legal#terms" className="font-semibold text-[#4F46E5] underline">
+                  Terms
+                </Link>{" "}
+                &amp;{" "}
+                <Link href="/legal#privacy" className="font-semibold text-[#4F46E5] underline">
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={loading || !ageConfirmed || !consentAccepted}
+              className="w-full rounded-2xl bg-[#4F46E5] py-3.5 text-xs font-semibold text-white shadow-md shadow-[#4F46E5]/25 disabled:opacity-50"
+            >
+              {loading ? "Sending OTP..." : "Send OTP & Continue"}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={verifyOtp} className="mt-4 space-y-3">
+            <div className="flex items-center rounded-2xl border border-[#0F172A]/15 bg-[#F7F8FA] px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-[#4F46E5]">
+              <KeyRound className="mr-2 h-4 w-4 text-[#4F46E5]" />
+              <input
+                type="text"
+                maxLength={6}
+                required
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                placeholder="Enter 6-digit OTP"
+                className="w-full bg-transparent font-mono text-sm tracking-widest outline-none"
+              />
+            </div>
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setStep("phone")}
+                className="rounded-2xl border border-[#0F172A]/15 px-4 py-3 text-xs font-semibold text-[#0F172A]"
+              >
+                Back
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex-1 rounded-2xl bg-[#0D9488] py-3 text-xs font-semibold text-white shadow-md"
+              >
+                {loading ? "Verifying..." : "Verify & Open VibeMate"}
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="mt-5 flex items-center justify-center gap-2 border-t border-[#0F172A]/8 pt-3 text-[11px] text-[#475569]">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#0D9488]" />
+          <span>Public places only • Escrow protected</span>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -17,8 +17,8 @@ import { VibeMateLogo } from "@/components/VibeMateLogo";
 
 export default function LegalPage() {
   return (
-    <div className="min-h-screen bg-[#F7F8FA] px-4 py-6">
-      <div className="mx-auto max-w-3xl space-y-5">
+    <div className="min-h-screen w-full bg-[#F7F8FA] px-3 py-6 md:px-6 lg:px-12">
+      <div className="w-full space-y-5">
         <div className="flex items-center justify-between">
           <Link
             href="/"

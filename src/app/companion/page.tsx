@@ -74,8 +74,8 @@ export default function CompanionDashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] px-4 py-6">
-      <div className="mx-auto max-w-3xl space-y-6">
+    <div className="min-h-screen w-full bg-[#F7F8FA] px-3 py-6 md:px-6 lg:px-12">
+      <div className="w-full space-y-6">
         {/* Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

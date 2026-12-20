@@ -353,8 +353,8 @@ export default function VibeMateApp() {
             </div>
           </header>
 
-          {/* Main Content (Full Width on Desktop, Clean Padding on Mobile) */}
-          <main className="w-full flex-1 px-4 pt-4 md:px-6 md:pt-6 lg:px-12">
+          {/* Main Content (Full Width Left-to-Right on Mobile & Desktop) */}
+          <main className="w-full flex-1 px-3 pt-3 md:px-6 md:pt-6 lg:px-12">
             {activeTab === "search" && (
               <div className="space-y-4 pb-28">
                 {/* Dedicated Search Page: Search Input + City Filter */}

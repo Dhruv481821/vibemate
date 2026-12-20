@@ -151,8 +151,8 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] px-4 py-5 pb-12">
-      <div className="mx-auto max-w-xl space-y-4">
+    <div className="min-h-screen w-full bg-[#F7F8FA] px-3 py-5 pb-12 md:px-6 lg:px-12">
+      <div className="w-full space-y-4">
         {/* Header */}
         <div className="flex items-center gap-3">
           <Link

@@ -36,8 +36,8 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] px-4 py-6">
-      <div className="mx-auto max-w-xl">
+    <div className="min-h-screen w-full bg-[#F7F8FA] px-3 py-6 md:px-6 lg:px-12">
+      <div className="w-full">
         <div className="flex items-center justify-between">
           <Link
             href="/"

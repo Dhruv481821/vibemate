@@ -46,10 +46,13 @@
   background-color: #0D0D0D !important;
 }
 .dark [class*="from-white"],
+.dark [class*="to-white"],
+.dark [class*="from-[#F5F7FF]"],
+.dark [class*="from-[#EEF2FF]"],
 .dark [class*="via-[#F8FAFC]"],
 .dark [class*="to-[#EEF2FF]"],
 .dark [class*="from-[#111827]"] {
-  background-image: linear-gradient(to right, #0A0A0A, #111111, #161616) !important;
+  background-image: linear-gradient(to right, #0D0D0D, #121212, #161616) !important;
 }
 .dark [class*="bg-[#EEF1F6]"] {
   background-color: #18181B !important;

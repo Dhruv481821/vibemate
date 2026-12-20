@@ -18,6 +18,34 @@ export async function sendSmsOtp(
   phone: string,
   otp: string
 ): Promise<IntegrationResult<{ message: string }>> {
+  const fast2SmsKey = process.env.FAST2SMS_API_KEY;
+  if (fast2SmsKey) {
+    try {
+      const res = await fetch("https://www.fast2sms.com/dev/bulkV2", {
+        method: "POST",
+        headers: {
+          authorization: fast2SmsKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          route: "otp",
+          variables_values: otp,
+          numbers: phone,
+        }),
+      });
+      if (res.ok) {
+        return {
+          provider: "Fast2SMS",
+          mode: "live",
+          ok: true,
+          data: { message: "OTP sent to your mobile via SMS." },
+        };
+      }
+    } catch {
+      // Fall through
+    }
+  }
+
   const authKey = process.env.MSG91_AUTH_KEY;
   const templateId = process.env.MSG91_TEMPLATE_ID;
 

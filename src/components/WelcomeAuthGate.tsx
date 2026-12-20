@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ShieldCheck, Smartphone, KeyRound, Lock } from "lucide-react";
 import { VibeMateLogo } from "./VibeMateLogo";
@@ -20,6 +20,16 @@ export function WelcomeAuthGate({ onSuccess }: WelcomeAuthGateProps) {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const authErr = params.get("auth_error");
+      if (authErr) setError(authErr);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const sendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,6 +108,40 @@ export function WelcomeAuthGate({ onSuccess }: WelcomeAuthGateProps) {
             {info}
           </p>
         )}
+
+        {/* Continue with Google (1-Tap Persistent Login) */}
+        <div className="mt-4">
+          <a
+            href="/api/auth/google"
+            className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#0F172A]/15 bg-white py-3 text-xs font-semibold text-[#0F172A] shadow-2xs transition hover:bg-[#F7F8FA]"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.73-2.49 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.14H1.02v3.14C3.04 21.15 7.21 24 12 24Z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.03 14.01c-.25-.73-.39-1.51-.39-2.31s.14-1.58.39-2.31V6.25H1.02C.37 7.55 0 9.01 0 10.7s.37 3.15 1.02 4.45l4.01-3.14Z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.85 1.02 6.85l4.01 3.14c.98-2.95 3.73-5.24 6.97-5.24Z"
+              />
+            </svg>
+            Continue with Google
+          </a>
+
+          <div className="my-4 flex items-center gap-3 text-[11px] text-[#475569]">
+            <span className="h-px flex-1 bg-[#0F172A]/10" />
+            <span>or sign in with mobile OTP</span>
+            <span className="h-px flex-1 bg-[#0F172A]/10" />
+          </div>
+        </div>
 
         {step === "phone" ? (
           <form onSubmit={sendOtp} className="mt-4 space-y-3">

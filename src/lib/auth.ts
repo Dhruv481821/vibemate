@@ -8,6 +8,7 @@ export interface SessionPayload {
   name: string;
   role: SessionRole;
   kycStatus: "PENDING" | "UNDER_REVIEW" | "VERIFIED" | "REJECTED";
+  avatar?: string;
   exp: number;
 }
 
@@ -16,7 +17,7 @@ const SECRET = process.env.SESSION_SECRET || "vibemate-dev-secret-change-in-prod
 export function signSession(payload: Omit<SessionPayload, "exp">): string {
   const full: SessionPayload = {
     ...payload,
-    exp: Date.now() + 1000 * 60 * 60 * 24 * 7, // 7 days
+    exp: Date.now() + 1000 * 60 * 60 * 24 * 30, // 30 days persistent session
   };
   const encoded = Buffer.from(JSON.stringify(full)).toString("base64url");
   const sig = crypto

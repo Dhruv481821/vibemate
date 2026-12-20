@@ -94,6 +94,9 @@ export default function VibeMateApp() {
       .then((d) => {
         if (d.session?.userId) {
           setCurrentUser({ name: d.session.name, phone: d.session.phone });
+          if (d.session.avatar) {
+            setUserAvatar((prev) => prev || d.session.avatar);
+          }
         }
       })
       .catch(() => {})

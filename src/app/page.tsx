@@ -205,14 +205,14 @@ export default function VibeMateApp() {
 
   return (
     <LayoutGroup>
-      <div className="min-h-screen w-full overflow-x-clip bg-[#F7F8FA] dark:bg-[#0B0F19]">
+      <div className="min-h-screen w-full overflow-x-clip bg-[#F7F8FA] dark:bg-black">
         <div
-          className={`min-h-screen w-full bg-[#F7F8FA] transition-transform duration-300 dark:bg-[#0B0F19] ${
+          className={`min-h-screen w-full bg-[#F7F8FA] transition-transform duration-300 dark:bg-black ${
             bookingTarget ? "scale-[0.98] rounded-3xl" : ""
           }`}
         >
           {/* Mobile App Navbar (< 768px): [+] — VibeMate — [Hide / ≡] */}
-          <header className="sticky top-0 z-30 border-b border-[#0F172A]/8 bg-[#F7F8FA]/90 px-4 py-3 backdrop-blur-xl dark:border-white/10 dark:bg-[#0B0F19]/90 md:hidden">
+          <header className="sticky top-0 z-30 border-b border-[#0F172A]/8 bg-[#F7F8FA]/90 px-4 py-3 backdrop-blur-xl dark:border-white/10 dark:bg-black/90 md:hidden">
             <div className="grid grid-cols-3 items-center">
               <div className="flex justify-start">
                 <Link
@@ -264,7 +264,7 @@ export default function VibeMateApp() {
           </header>
 
           {/* Desktop Website Header (>= 768px): Full-Width Professional Navigation */}
-          <header className="sticky top-0 z-30 hidden w-full border-b border-[#0F172A]/8 bg-[#F7F8FA]/95 px-6 py-3.5 backdrop-blur-xl dark:border-white/10 dark:bg-[#0B0F19]/95 lg:px-12 md:block">
+          <header className="sticky top-0 z-30 hidden w-full border-b border-[#0F172A]/8 bg-[#F7F8FA]/95 px-6 py-3.5 backdrop-blur-xl dark:border-white/10 dark:bg-black/95 lg:px-12 md:block">
             <div className="flex items-center justify-between gap-6">
               <VibeMateLogo size="sm" showTagline />
 
@@ -432,7 +432,7 @@ export default function VibeMateApp() {
             {activeTab === "explore" && (
               <div className="space-y-5 pb-28 md:pb-12">
                 {/* Desktop Website Editorial Header Banner (Hidden on Mobile App) */}
-                <div className="hidden items-center justify-between gap-6 rounded-3xl border border-[#0F172A]/8 bg-gradient-to-r from-white via-[#F8FAFC] to-[#EEF2FF] p-7 shadow-2xs dark:border-white/10 dark:from-[#111827] dark:via-[#131B2E] dark:to-[#1E1B4B] md:flex">
+                <div className="hidden items-center justify-between gap-6 rounded-3xl border border-[#0F172A]/8 bg-gradient-to-r from-white via-[#F8FAFC] to-[#EEF2FF] p-7 shadow-2xs dark:border-white/10 dark:from-[#0A0A0A] dark:via-[#111111] dark:to-[#161616] md:flex">
                   <div>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F7F5] px-3 py-1 text-[11px] font-semibold text-[#0D9488]">
                       <ShieldCheck className="h-3.5 w-3.5" />

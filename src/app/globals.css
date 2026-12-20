@@ -15,12 +15,12 @@
 }
 
 .dark {
-  --vm-bg: #0B0F19;
-  --vm-surface: #111827;
-  --vm-surface-soft: #1E293B;
-  --vm-ink: #F8FAFC;
-  --vm-muted: #94A3B8;
-  --vm-border: rgba(248, 250, 252, 0.1);
+  --vm-bg: #000000;
+  --vm-surface: #0D0D0D;
+  --vm-surface-soft: #161616;
+  --vm-ink: #EAEAEA;
+  --vm-muted: #A1A1AA;
+  --vm-border: rgba(255, 255, 255, 0.1);
 }
 
 @layer base {
@@ -33,40 +33,44 @@
   }
 }
 
-/* Global Dark Mode Surface & Contrast Overrides */
+/* Global True AMOLED Black (#000000) & Eye-Friendly Charcoal Overrides */
 .dark html,
 .dark body,
-.dark [class*="bg-[#F7F8FA]"] {
-  background-color: #0B0F19 !important;
-  color: #F8FAFC !important;
+.dark [class*="bg-[#F7F8FA]"],
+.dark [class*="bg-[#0B0F19]"] {
+  background-color: #000000 !important;
+  color: #EAEAEA !important;
 }
-.dark [class*="bg-white"] {
-  background-color: #111827 !important;
+.dark [class*="bg-white"],
+.dark [class*="bg-[#111827]"] {
+  background-color: #0D0D0D !important;
 }
 .dark [class*="from-white"],
 .dark [class*="via-[#F8FAFC]"],
-.dark [class*="to-[#EEF2FF]"] {
-  background-image: linear-gradient(to right, #111827, #131B2E, #1E1B4B) !important;
+.dark [class*="to-[#EEF2FF]"],
+.dark [class*="from-[#111827]"] {
+  background-image: linear-gradient(to right, #0A0A0A, #111111, #161616) !important;
 }
 .dark [class*="bg-[#EEF1F6]"] {
-  background-color: #1E293B !important;
+  background-color: #18181B !important;
 }
 .dark [class*="bg-[#EEF2FF]"] {
-  background-color: rgba(79, 70, 229, 0.22) !important;
+  background-color: rgba(79, 70, 229, 0.16) !important;
 }
 .dark [class*="bg-[#E6F7F5]"] {
-  background-color: rgba(13, 148, 136, 0.22) !important;
+  background-color: rgba(13, 148, 136, 0.16) !important;
 }
 .dark [class*="text-[#0F172A]"],
 .dark [class*="text-[#334155]"] {
-  color: #F1F5F9 !important;
+  color: #EAEAEA !important;
 }
 .dark [class*="text-[#475569]"],
 .dark [class*="text-[#64748B]"] {
-  color: #94A3B8 !important;
+  color: #A1A1AA !important;
 }
-.dark [class*="border-[#0F172A]"] {
-  border-color: rgba(248, 250, 252, 0.14) !important;
+.dark [class*="border-[#0F172A]"],
+.dark [class*="border-white"] {
+  border-color: rgba(255, 255, 255, 0.11) !important;
 }
 .dark select,
 .dark input,

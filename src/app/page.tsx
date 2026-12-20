@@ -1,22 +1,22 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
-  Compass,
-  CalendarCheck2,
-  MessageCircleHeart,
+  Home,
+  Search,
+  Send,
+  User,
   ShieldCheck,
   Eye,
   EyeOff,
   MapPin,
-  Search,
-  UserCheck,
   X,
   Phone,
   Mail,
   Sparkles,
+  Plus,
 } from "lucide-react";
 import {
   BookingItem,
@@ -40,13 +40,13 @@ import { SafetyProfileView } from "@/components/SafetyProfileView";
 import { AuthKycModal } from "@/components/AuthKycModal";
 import { WelcomeAuthGate } from "@/components/WelcomeAuthGate";
 
-type TabId = "explore" | "bookings" | "chat" | "safety";
+type TabId = "explore" | "search" | "chat" | "safety" | "bookings";
 
 const NAV_ITEMS: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "explore", label: "Explore", icon: Compass },
-  { id: "bookings", label: "Meetups", icon: CalendarCheck2 },
-  { id: "chat", label: "Chat", icon: MessageCircleHeart },
-  { id: "safety", label: "Profile", icon: UserCheck },
+  { id: "explore", label: "Home", icon: Home },
+  { id: "search", label: "Search", icon: Search },
+  { id: "chat", label: "Message", icon: Send },
+  { id: "safety", label: "Profile", icon: User },
 ];
 
 export default function VibeMateApp() {
@@ -58,6 +58,7 @@ export default function VibeMateApp() {
   const [discreetNotifications, setDiscreetNotifications] = useState(true);
   const [vibePassActive, setVibePassActive] = useState(false);
   const [isLoadingFilter, setIsLoadingFilter] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const [companionsList, setCompanionsList] = useState<Companion[]>(COMPANIONS);
   const [selectedCompanion, setSelectedCompanion] = useState<Companion | null>(null);
@@ -193,39 +194,34 @@ export default function VibeMateApp() {
           transition={{ type: "spring", damping: 28, stiffness: 280 }}
           className="mx-auto min-h-screen max-w-2xl origin-top bg-[#F7F8FA]"
         >
-          {/* Effect 4: Frosted Glass Sticky Header (Clean & Spacious on Mobile) */}
+          {/* Effect 4: Clean 3-Part Frosted Glass Navbar ([+] — VibeMate — [Hide]) */}
           <header className="sticky top-0 z-30 border-b border-[#0F172A]/8 bg-[#F7F8FA]/85 px-4 py-3 backdrop-blur-xl">
-            <div className="flex items-center justify-between gap-2">
-              <VibeMateLogo size="sm" showTagline />
+            <div className="grid grid-cols-3 items-center">
+              {/* Left: + Icon */}
+              <div className="flex justify-start">
+                <Link
+                  href="/become-companion"
+                  aria-label="Add or Create"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#0F172A]/10 bg-white text-[#0F172A] shadow-2xs transition hover:border-[#4F46E5]/35"
+                >
+                  <Plus className="h-4 w-4" />
+                </Link>
+              </div>
 
-              <div className="flex items-center gap-1.5">
-                {/* City Selector */}
-                <div className="relative flex items-center rounded-full border border-[#0F172A]/10 bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A] shadow-2xs">
-                  <MapPin className="mr-1 h-3.5 w-3.5 shrink-0 text-[#4F46E5]" />
-                  <select
-                    aria-label="Filter by city"
-                    value={selectedCity}
-                    onChange={(e) =>
-                      triggerFilterShimmer(() => setSelectedCity(e.target.value))
-                    }
-                    className="bg-transparent pr-1 text-xs font-semibold outline-none"
-                  >
-                    {CITIES.map((city) => (
-                      <option key={city} value={city}>
-                        {city}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              {/* Center: App Name / Logo */}
+              <div className="flex justify-center">
+                <VibeMateLogo size="sm" />
+              </div>
 
-                {/* Effect 8: Discreet Privacy Blur Toggle */}
+              {/* Right: Hide (Privacy Blur) Option */}
+              <div className="flex justify-end">
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.92 }}
                   onClick={() => setPrivacyMode((p) => !p)}
-                  aria-label="Toggle Discreet Privacy Blur"
-                  title="Discreet Privacy Blur"
-                  className={`flex h-8 w-8 items-center justify-center rounded-full border transition ${
+                  aria-label="Hide or show sensitive details"
+                  title="Hide / Discreet Mode"
+                  className={`flex h-9 w-9 items-center justify-center rounded-full border transition ${
                     privacyMode
                       ? "border-[#0D9488] bg-[#0D9488] text-white"
                       : "border-[#0F172A]/10 bg-white text-[#0F172A]"
@@ -243,29 +239,50 @@ export default function VibeMateApp() {
 
           {/* Main Content */}
           <main className="px-4 pt-4">
-            {activeTab === "explore" && (
+            {(activeTab === "explore" || activeTab === "search") && (
               <div className="space-y-4 pb-28">
-                {/* Clean Minimal Search Bar */}
-                <div className="flex items-center gap-2 rounded-2xl border border-[#0F172A]/12 bg-white px-3.5 py-2.5 shadow-2xs focus-within:ring-2 focus-within:ring-[#4F46E5]">
-                  <Search className="h-4 w-4 text-[#475569]" />
-                  <input
-                    type="text"
-                    aria-label="Search companions by interest, area, or name"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search by interest, area, or name (e.g. Coffee, Bandra)..."
-                    className="w-full bg-transparent text-xs text-[#0F172A] outline-none placeholder:text-[#475569]"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery("")}
-                      aria-label="Clear search"
-                      className="rounded-full p-1 text-[#475569] hover:bg-[#EEF1F6]"
+                {/* Search + City Filter Row */}
+                <div className="flex items-center gap-2">
+                  <div className="flex flex-1 items-center gap-2 rounded-2xl border border-[#0F172A]/12 bg-white px-3.5 py-2.5 shadow-2xs focus-within:ring-2 focus-within:ring-[#4F46E5]">
+                    <Search className="h-4 w-4 shrink-0 text-[#475569]" />
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      aria-label="Search companions by interest, area, or name"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search by interest, area, or name..."
+                      className="w-full bg-transparent text-xs text-[#0F172A] outline-none placeholder:text-[#475569]"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        aria-label="Clear search"
+                        className="rounded-full p-1 text-[#475569] hover:bg-[#EEF1F6]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="relative flex shrink-0 items-center rounded-2xl border border-[#0F172A]/12 bg-white px-2.5 py-2.5 text-xs font-medium text-[#0F172A] shadow-2xs">
+                    <MapPin className="mr-1 h-3.5 w-3.5 shrink-0 text-[#4F46E5]" />
+                    <select
+                      aria-label="Filter by city"
+                      value={selectedCity}
+                      onChange={(e) =>
+                        triggerFilterShimmer(() => setSelectedCity(e.target.value))
+                      }
+                      className="bg-transparent text-xs font-semibold outline-none"
                     >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  )}
+                      {CITIES.map((city) => (
+                        <option key={city} value={city}>
+                          {city}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
                 {/* Effect 5: Sliding Liquid Pill Indicator (Category Filter, wraps cleanly on mobile) */}
@@ -397,6 +414,7 @@ export default function VibeMateApp() {
                 currentUser={currentUser}
                 onOpenAuth={() => setShowAuthModal(true)}
                 onSignOut={handleSignOut}
+                onOpenMeetups={() => setActiveTab("bookings")}
               />
             )}
           </main>
@@ -411,7 +429,12 @@ export default function VibeMateApp() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setActiveTab(item.id)}
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      if (item.id === "search") {
+                        setTimeout(() => searchInputRef.current?.focus(), 60);
+                      }
+                    }}
                     className={`relative flex flex-col items-center gap-0.5 rounded-2xl px-4 py-1.5 text-[11px] font-semibold transition-colors ${
                       active ? "text-[#4F46E5]" : "text-[#475569]"
                     }`}

@@ -15,6 +15,7 @@ import {
   Crown,
   Trash2,
   Mail,
+  CalendarCheck2,
 } from "lucide-react";
 import { PLATFORM_RULES } from "@/data/companions";
 
@@ -28,6 +29,7 @@ interface SafetyProfileViewProps {
   currentUser?: { name: string; phone: string } | null;
   onOpenAuth?: () => void;
   onSignOut?: () => void;
+  onOpenMeetups?: () => void;
 }
 
 export function SafetyProfileView({
@@ -40,6 +42,7 @@ export function SafetyProfileView({
   currentUser,
   onOpenAuth,
   onSignOut,
+  onOpenMeetups,
 }: SafetyProfileViewProps) {
   const [deletionMsg, setDeletionMsg] = useState<string | null>(null);
 
@@ -218,6 +221,19 @@ export function SafetyProfileView({
 
       {/* Quick Platform Portals */}
       <div className="grid grid-cols-2 gap-2.5">
+        {onOpenMeetups && (
+          <button
+            type="button"
+            onClick={onOpenMeetups}
+            className="col-span-2 flex items-center justify-between rounded-2xl border border-[#0D9488]/25 bg-[#E6F7F5]/60 p-3.5 text-left transition hover:border-[#0D9488]"
+          >
+            <div className="flex items-center gap-2.5">
+              <CalendarCheck2 className="h-4 w-4 text-[#0D9488]" />
+              <span className="text-xs font-bold text-[#0F172A]">My Meetups, OTP Check-In &amp; SOS</span>
+            </div>
+            <ChevronRight className="h-4 w-4 text-[#0D9488]" />
+          </button>
+        )}
         <Link
           href="/companion"
           className="flex items-center justify-between rounded-2xl border border-[#0F172A]/8 bg-white p-3.5 transition hover:border-[#4F46E5]/30"

@@ -18,7 +18,6 @@ import {
   Sparkles,
   Plus,
   Menu,
-  LogOut,
 } from "lucide-react";
 import {
   BookingItem,
@@ -273,7 +272,6 @@ export default function VibeMateApp() {
                   { id: "search" as TabId, label: "Search" },
                   { id: "bookings" as TabId, label: "Meetups" },
                   { id: "chat" as TabId, label: "Messages" },
-                  { id: "safety" as TabId, label: "Profile" },
                 ].map((nav) => {
                   const isActive = activeTab === nav.id;
                   return (
@@ -324,13 +322,24 @@ export default function VibeMateApp() {
 
                 <button
                   type="button"
-                  onClick={handleSignOut}
-                  aria-label="Sign out"
-                  title={`Signed in as ${currentUser.name} — Sign Out`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#0F172A]/12 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-red-300 hover:text-red-600"
+                  onClick={() => setActiveTab("safety")}
+                  aria-label="Open Profile"
+                  className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
+                    activeTab === "safety"
+                      ? "border-[#4F46E5] bg-[#4F46E5] text-white"
+                      : "border-[#0F172A]/12 bg-white text-[#0F172A] hover:border-[#4F46E5]/35"
+                  }`}
                 >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Sign Out
+                  {userAvatar ? (
+                    <img
+                      src={userAvatar}
+                      alt={currentUser.name}
+                      className="h-5 w-5 rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="h-3.5 w-3.5" />
+                  )}
+                  <span>{currentUser.name.split(" ")[0] || "Profile"}</span>
                 </button>
 
                 <Link

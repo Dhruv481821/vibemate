@@ -136,35 +136,24 @@ export function BookingsAndSafetyView({
     };
   }, []);
 
-  const radius = 26;
+  const radius = 20;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (holdProgress / 100) * circumference;
 
   return (
-    <div className="space-y-5 pb-28">
-      {/* Active Meetup Safety Shield + Effect 9: Hold-to-Trigger SOS Ring */}
+    <div className="space-y-4 pb-28">
+      {/* Active Meetup Safety Shield + Compact SOS Ring */}
       {gpsStatus && (
         <div className="rounded-2xl border border-[#0D9488]/25 bg-[#E6F7F5] px-4 py-2 text-xs font-medium text-[#0D9488]">
           {gpsStatus}
         </div>
       )}
-      <div className="rounded-3xl border border-[#4F46E5]/20 bg-gradient-to-br from-[#F5F7FF] to-white p-4 shadow-sm">
-        <div className="flex items-center justify-between gap-4">
+      <div className="rounded-2xl border border-[#4F46E5]/20 bg-gradient-to-br from-[#F5F7FF] to-white px-4 py-3 shadow-xs">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#4F46E5]">
-              <ShieldAlert className="h-3.5 w-3.5" />
-              Live Meetup Safety Shield
-            </span>
-            <h3 className="mt-2 text-base font-bold text-[#0F172A]">
-              {sosTriggered
-                ? "SOS Alert Active — Live Location Shared"
-                : "Need Immediate Help?"}
+            <h3 className="text-sm font-bold text-[#0F172A]">
+              {sosTriggered ? "SOS Alert Active" : "Need Immediate Help?"}
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-[#475569]">
-              {sosTriggered
-                ? "VibeMate Safety Desk & your emergency contact have received your live GPS coordinates."
-                : "Press and hold the SOS ring for 2 seconds to alert our 24×7 Safety Team & your emergency contact."}
-            </p>
             {sosTriggered && (
               <button
                 type="button"
@@ -172,31 +161,31 @@ export function BookingsAndSafetyView({
                   setSosTriggered(false);
                   setHoldProgress(0);
                 }}
-                className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] px-3 py-1.5 text-[11px] font-semibold text-white"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] px-3 py-1 text-[11px] font-semibold text-white"
               >
                 <PhoneCall className="h-3 w-3" />
-                I’m Safe (Cancel Alert)
+                I’m Safe (Cancel)
               </button>
             )}
           </div>
 
-          {/* 2-Second Hold-to-Trigger Circular Ring */}
+          {/* Compact 2-Second Hold-to-Trigger Circular Ring */}
           <div className="relative flex shrink-0 items-center justify-center">
-            <svg className="h-20 w-20 -rotate-90" viewBox="0 0 64 64">
+            <svg className="h-14 w-14 -rotate-90" viewBox="0 0 48 48">
               <circle
-                cx="32"
-                cy="32"
+                cx="24"
+                cy="24"
                 r={radius}
                 stroke="#EEF1F6"
-                strokeWidth="5"
+                strokeWidth="4"
                 fill="none"
               />
               <circle
-                cx="32"
-                cy="32"
+                cx="24"
+                cy="24"
                 r={radius}
                 stroke={sosTriggered ? "#0D9488" : "#DC2626"}
-                strokeWidth="5"
+                strokeWidth="4"
                 strokeLinecap="round"
                 fill="none"
                 strokeDasharray={circumference}
@@ -212,7 +201,7 @@ export function BookingsAndSafetyView({
               onTouchStart={startHold}
               onTouchEnd={cancelHold}
               aria-label="Hold for 2 seconds to trigger SOS"
-              className={`absolute flex h-12 w-12 select-none items-center justify-center rounded-full text-xs font-extrabold text-white shadow-md transition-transform active:scale-95 ${
+              className={`absolute flex h-9 w-9 select-none items-center justify-center rounded-full text-[10px] font-extrabold text-white shadow-sm transition-transform active:scale-95 ${
                 sosTriggered ? "bg-[#0D9488]" : "bg-[#DC2626]"
               }`}
             >

@@ -77,10 +77,17 @@ export default function VibeMateApp() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ name: string; phone: string } | null>(null);
+  const [userAvatar, setUserAvatar] = useState<string | null>(null);
   const [bookings, setBookings] = useState<BookingItem[]>(INITIAL_BOOKINGS);
   const [chats, setChats] = useState<Record<string, ChatMessage[]>>(INITIAL_CHATS);
 
   useEffect(() => {
+    try {
+      const savedAvatar = localStorage.getItem("vibemate_user_avatar");
+      if (savedAvatar) setUserAvatar(savedAvatar);
+    } catch {
+      // ignore
+    }
     fetch("/api/auth")
       .then((r) => r.json())
       .then((d) => {
@@ -159,6 +166,15 @@ export default function VibeMateApp() {
       ...prev,
       [companionId]: [...(prev[companionId] ?? []), msg],
     }));
+  };
+
+  const handleUpdateAvatar = (dataUrl: string) => {
+    setUserAvatar(dataUrl);
+    try {
+      localStorage.setItem("vibemate_user_avatar", dataUrl);
+    } catch {
+      // ignore storage quota errors
+    }
   };
 
   const handleSignOut = async () => {
@@ -445,6 +461,8 @@ export default function VibeMateApp() {
                 vibePassActive={vibePassActive}
                 onToggleVibePass={() => setVibePassActive((v) => !v)}
                 currentUser={currentUser}
+                userAvatar={userAvatar}
+                onUpdateAvatar={handleUpdateAvatar}
                 onOpenAuth={() => setShowAuthModal(true)}
                 onSignOut={handleSignOut}
                 onOpenMeetups={() => setActiveTab("bookings")}
@@ -483,7 +501,17 @@ export default function VibeMateApp() {
                         className="absolute inset-0 rounded-2xl bg-[#EEF2FF]"
                       />
                     )}
-                    <Icon className="relative z-10 h-5 w-5" />
+                    {item.id === "safety" && userAvatar ? (
+                      <img
+                        src={userAvatar}
+                        alt="Profile"
+                        className={`relative z-10 h-5 w-5 rounded-full object-cover ring-1 ${
+                          active ? "ring-[#4F46E5]" : "ring-[#0F172A]/20"
+                        }`}
+                      />
+                    ) : (
+                      <Icon className="relative z-10 h-5 w-5" />
+                    )}
                     <span className="relative z-10">{item.label}</span>
                   </button>
                 );

@@ -51,7 +51,7 @@ export default function RootLayout({
 
   return (
     <html lang="en" className={`${jakarta.variable} ${fraunces.variable}`}>
-      <body className="font-sans antialiased bg-[#F7F8FA] text-[#0F172A] selection:bg-[#4F46E5]/20 selection:text-[#0F172A]">
+      <body className="font-sans antialiased bg-[#F7F8FA] text-[#0F172A] selection:bg-[#4F46E5] selection:text-white">
         <ThemeProvider />
         {children}
         <PwaInstaller />

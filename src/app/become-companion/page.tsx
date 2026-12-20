@@ -455,18 +455,18 @@ export default function BecomeCompanionPage() {
                       onChange={(e) => setIdType(e.target.value as "AADHAAR" | "PAN" | "DIGILOCKER")}
                       className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 bg-white px-3.5 py-2.5 text-xs outline-none"
                     >
-                      <option value="AADHAAR">Aadhaar (12-digit Verhoeff)</option>
-                      <option value="PAN">PAN Card (10-char)</option>
-                      <option value="DIGILOCKER">DigiLocker ID</option>
+                      <option value="AADHAAR">Aadhaar Card</option>
+                      <option value="PAN">PAN Card</option>
+                      <option value="DIGILOCKER">DigiLocker</option>
                     </select>
                   </div>
                   <div className="sm:col-span-2">
                     <label htmlFor="comp-kyc" className="text-xs font-semibold text-[#0F172A]">
                       {idType === "AADHAAR"
-                        ? "12-Digit Aadhaar Number (Checksum Verified, Only Last 4 Stored)"
+                        ? "12-Digit Aadhaar Number"
                         : idType === "PAN"
-                        ? "10-Character PAN Number (e.g. ABCDE1234F)"
-                        : "DigiLocker Document URI / ID"}
+                        ? "PAN Number"
+                        : "DigiLocker ID"}
                     </label>
                     <input
                       id="comp-kyc"
@@ -476,10 +476,10 @@ export default function BecomeCompanionPage() {
                       onChange={(e) => setIdNumber(e.target.value)}
                       placeholder={
                         idType === "AADHAAR"
-                          ? "Enter 12-digit Aadhaar (math-verified)"
+                          ? "Enter 12-digit Aadhaar number"
                           : idType === "PAN"
                           ? "ABCDE1234F"
-                          : "Enter DigiLocker URI / ID"
+                          : "Enter DigiLocker ID"
                       }
                       className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 font-mono text-xs outline-none"
                     />
@@ -488,7 +488,7 @@ export default function BecomeCompanionPage() {
 
                 <div>
                   <label htmlFor="id-doc-upload" className="text-xs font-semibold text-[#0F172A]">
-                    Upload Govt ID Front Photo (Required for Admin Match)
+                    Govt ID Photo
                   </label>
                   <input
                     id="id-doc-upload"
@@ -507,7 +507,7 @@ export default function BecomeCompanionPage() {
                 <div>
                   <div className="flex items-center justify-between">
                     <label htmlFor="selfie-upload" className="text-xs font-semibold text-[#0F172A]">
-                      Live Selfie / Original Profile Photo (Required)
+                      Live Selfie
                     </label>
                     <button
                       type="button"

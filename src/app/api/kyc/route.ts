@@ -2,7 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { ensureNeonTables } from "@/lib/db";
 import { verifyKycWithProvider } from "@/lib/integrations";
 import { validateGovernmentId } from "@/lib/kycValidation";
-import { requireRole } from "@/lib/security";
+import {
+  checkRateLimit,
+  getClientIp,
+  getServerSession,
+  isValidImageDataUrl,
+  requireRole,
+  verifySameOrigin,
+} from "@/lib/security";
 import { getStore } from "@/lib/store";
 
 export async function GET() {
@@ -15,6 +22,21 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
+  }
+  const session = await getServerSession();
+  if (!session) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`kyc:${ip}`, 5, 10 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Too many KYC attempts. Retry in ${rl.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
   const body = await req.json();
   const store = getStore();
 
@@ -48,8 +70,8 @@ export async function POST(req: NextRequest) {
     role: (body.role === "COMPANION" ? "COMPANION" : "GUEST") as "GUEST" | "COMPANION",
     idType,
     idLastFour,
-    idDocUrl: typeof body.idDocUrl === "string" && body.idDocUrl.startsWith("data:image/") ? body.idDocUrl : undefined,
-    selfieUrl: typeof body.selfieUrl === "string" && body.selfieUrl.startsWith("data:image/") ? body.selfieUrl : undefined,
+    idDocUrl: isValidImageDataUrl(body.idDocUrl, 1_500_000) ? String(body.idDocUrl) : undefined,
+    selfieUrl: isValidImageDataUrl(body.selfieUrl, 1_500_000) ? String(body.selfieUrl) : undefined,
     city: String(body.city || "Bengaluru"),
     status: "UNDER_REVIEW" as const,
     submittedAt: "Just now",

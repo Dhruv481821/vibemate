@@ -1,14 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { signSession } from "@/lib/auth";
-import { checkRateLimit, getClientIp } from "@/lib/security";
+import {
+  checkRateLimit,
+  getClientIp,
+  getSecureCookieOptions,
+  verifySameOrigin,
+} from "@/lib/security";
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
+  }
   const ip = getClientIp(req);
   const rl = checkRateLimit(`admin-login:${ip}`, 5, 10 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: `Too many attempts. Try again in ${rl.retryAfterSec}s.` },
       { status: 429 }
+    );
+  }
+
+  // Never allow default fallback passcode in live Vercel production
+  if (process.env.VERCEL_ENV === "production" && !process.env.ADMIN_PASSCODE) {
+    return NextResponse.json(
+      { error: "Passcode login disabled in production. Use Head Admin Google Sign-In." },
+      { status: 403 }
     );
   }
 
@@ -29,11 +45,6 @@ export async function POST(req: NextRequest) {
   });
 
   const res = NextResponse.json({ ok: true, role: "ADMIN" });
-  res.cookies.set("vibemate_session", token, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 12, // 12 hours
-  });
+  res.cookies.set("vibemate_session", token, getSecureCookieOptions(60 * 60 * 12));
   return res;
 }

@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureNeonTables } from "@/lib/db";
-import { checkRateLimit, getClientIp } from "@/lib/security";
+import {
+  checkRateLimit,
+  getClientIp,
+  getServerSession,
+  isValidImageDataUrl,
+  verifySameOrigin,
+} from "@/lib/security";
 import { getStore } from "@/lib/store";
 import type { CategoryId, Companion } from "@/data/companions";
 
@@ -93,6 +99,13 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
+  }
+  const session = await getServerSession();
+  if (!session) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
   const ip = getClientIp(req);
   const rl = checkRateLimit(`companion-create:${ip}`, 5, 10 * 60 * 1000);
   if (!rl.allowed) {
@@ -130,13 +143,12 @@ export async function POST(req: NextRequest) {
     "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=75&fm=webp";
   const rawPhotoUrls = Array.isArray(body.photoUrls)
     ? body.photoUrls
-        .filter((u: unknown): u is string => typeof u === "string" && u.startsWith("data:image/"))
+        .filter((u: unknown): u is string => isValidImageDataUrl(u, 1_500_000))
         .slice(0, 4)
     : [];
-  const photoUrl =
-    typeof body.photoUrl === "string" && body.photoUrl.startsWith("data:image/")
-      ? body.photoUrl
-      : rawPhotoUrls[0] || fallbackPhoto;
+  const photoUrl = isValidImageDataUrl(body.photoUrl, 1_500_000)
+    ? String(body.photoUrl)
+    : rawPhotoUrls[0] || fallbackPhoto;
   const photos = rawPhotoUrls.length > 0 ? rawPhotoUrls : [photoUrl];
 
   if (!name || age < 18 || !area || !headline || hourlyRate < 199) {

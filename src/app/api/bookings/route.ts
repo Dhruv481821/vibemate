@@ -1,12 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureNeonTables, getNeonSql } from "@/lib/db";
 import { createEscrowOrder } from "@/lib/integrations";
-import { checkRateLimit, getClientIp } from "@/lib/security";
+import {
+  checkRateLimit,
+  getClientIp,
+  getServerSession,
+  verifySameOrigin,
+} from "@/lib/security";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const session = await getServerSession();
+  if (!session) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
   const store = getStore();
   const sql = await ensureNeonTables();
   if (sql) {
@@ -50,6 +59,13 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
+  }
+  const session = await getServerSession();
+  if (!session) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
   const ip = getClientIp(req);
   const rl = checkRateLimit(`booking:${ip}`, 10, 10 * 60 * 1000);
   if (!rl.allowed) {
@@ -128,6 +144,13 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
+  }
+  const session = await getServerSession();
+  if (!session) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
   const body = await req.json();
   const store = getStore();
   const { id, action } = body;

@@ -1,8 +1,14 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { isAdult, SessionRole, signSession, verifySession } from "@/lib/auth";
 import { sendSmsOtp } from "@/lib/integrations";
-import { checkRateLimit, getClientIp } from "@/lib/security";
+import {
+  checkRateLimit,
+  getClientIp,
+  getSecureCookieOptions,
+  verifySameOrigin,
+} from "@/lib/security";
 import { getStore } from "@/lib/store";
 
 const COOKIE_NAME = "vibemate_session";
@@ -20,8 +26,12 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
+  }
   const body = await req.json();
   const store = getStore();
+  const hasLiveSms = Boolean(process.env.MSG91_AUTH_KEY || process.env.FAST2SMS_API_KEY);
 
   if (body.action === "send-otp") {
     const ip = getClientIp(req);
@@ -40,7 +50,7 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    const code = "123456";
+    const code = hasLiveSms ? String(crypto.randomInt(100000, 999999)) : "123456";
     store.otpStore[phone] = {
       code,
       expiresAt: Date.now() + 5 * 60 * 1000,
@@ -71,13 +81,14 @@ export async function POST(req: NextRequest) {
 
     const record = store.otpStore[phone];
     if (!record || record.code !== otp || record.expiresAt < Date.now()) {
-      if (otp !== "123456") {
+      if (hasLiveSms || otp !== "123456") {
         return NextResponse.json(
-          { error: "Invalid or expired OTP. Use 123456 for demo." },
+          { error: hasLiveSms ? "Invalid or expired OTP." : "Invalid or expired OTP. Use 123456 for demo." },
           { status: 401 }
         );
       }
     }
+    delete store.otpStore[phone];
 
     const token = signSession({
       userId: `usr-${phone}`,
@@ -91,12 +102,7 @@ export async function POST(req: NextRequest) {
       ok: true,
       user: { name, phone: `+91 ${phone}`, role },
     });
-    res.cookies.set(COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 30, // 30 days persistent login
-    });
+    res.cookies.set(COOKIE_NAME, token, getSecureCookieOptions(60 * 60 * 24 * 30));
     return res;
   }
 

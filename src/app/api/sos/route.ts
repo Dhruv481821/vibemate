@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getNeonSql } from "@/lib/db";
-import { checkRateLimit, getClientIp, requireRole } from "@/lib/security";
+import {
+  checkRateLimit,
+  getClientIp,
+  getServerSession,
+  requireRole,
+  verifySameOrigin,
+} from "@/lib/security";
 import { getStore } from "@/lib/store";
 
 export async function GET() {
@@ -13,6 +19,13 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
+  }
+  const session = await getServerSession();
+  if (!session) {
+    return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  }
   const ip = getClientIp(req);
   const rl = checkRateLimit(`sos:${ip}`, 3, 5 * 60 * 1000);
   if (!rl.allowed) {

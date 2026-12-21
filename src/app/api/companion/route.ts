@@ -1,10 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureNeonTables } from "@/lib/db";
+import {
+  checkRateLimit,
+  getClientIp,
+  getServerSession,
+  verifySameOrigin,
+} from "@/lib/security";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const session = await getServerSession();
+  if (!session) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
   const store = getStore();
   const companionId = req.nextUrl.searchParams.get("companionId") || "";
   const companion =
@@ -55,6 +65,21 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
+  }
+  const session = await getServerSession();
+  if (!session) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`companion-edit:${ip}`, 15, 10 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Too many updates. Retry in ${rl.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
   const body = await req.json();
   const store = getStore();
   const companionId = String(body.companionId || "");

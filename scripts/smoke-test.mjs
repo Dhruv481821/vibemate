@@ -10,10 +10,36 @@ async function run() {
   assert.ok(Array.isArray(health.services) && health.services.length >= 6, "Health services missing");
   console.log("PASS 1: /api/health");
 
+  // 1b. Verify unauthenticated access is blocked (401) + obtain user session cookie
+  const unauthBookings = await fetch(`${BASE}/api/bookings`);
+  assert.equal(unauthBookings.status, 401, "Unauthenticated /api/bookings must return 401");
+  const unauthChat = await fetch(`${BASE}/api/chat`);
+  assert.equal(unauthChat.status, 401, "Unauthenticated /api/chat must return 401");
+  const unauthCompEdit = await fetch(`${BASE}/api/companion`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ companionId: "any", hourlyRate: 200 }),
+  });
+  assert.equal(unauthCompEdit.status, 401, "Unauthenticated /api/companion PATCH must return 401");
+
+  const userAuthRes = await fetch(`${BASE}/api/auth`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "verify-otp",
+      phone: "9876543210",
+      otp: "123456",
+      name: "Smoke Test User",
+      dob: "1998-05-15",
+    }),
+  });
+  assert.equal(userAuthRes.status, 200, "Test user OTP login should succeed");
+  const userCookie = userAuthRes.headers.get("set-cookie").split(";")[0];
+
   // 2. Create a real companion profile (hidden from public Explore until Admin verifies KYC)
   const createComp = await fetch(`${BASE}/api/companions`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", cookie: userCookie },
     body: JSON.stringify({
       name: "Arjun Test",
       age: 25,
@@ -35,7 +61,7 @@ async function run() {
   // Fake Aadhaar fails Verhoeff checksum
   const fakeKyc = await fetch(`${BASE}/api/kyc`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", cookie: userCookie },
     body: JSON.stringify({
       userName: "Arjun Test",
       companionId: compId,
@@ -50,7 +76,7 @@ async function run() {
   // Valid PAN + Admin KYC approval unlocks public Explore listing
   const validKyc = await fetch(`${BASE}/api/kyc`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", cookie: userCookie },
     body: JSON.stringify({
       userName: "Arjun Test",
       companionId: compId,
@@ -81,14 +107,14 @@ async function run() {
   // 3. Strict booking validation (invalid hours & private spot)
   const badHours = await fetch(`${BASE}/api/bookings`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", cookie: userCookie },
     body: JSON.stringify({ companionId: compId, hours: 1 }),
   });
   assert.equal(badHours.status, 400, "Should reject invalid duration");
 
   const badSpot = await fetch(`${BASE}/api/bookings`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", cookie: userCookie },
     body: JSON.stringify({
       companionId: compId,
       hours: 2,
@@ -98,10 +124,10 @@ async function run() {
   assert.equal(badSpot.status, 400, "Should reject unapproved private spot");
   console.log("PASS 3: Strict booking duration & public-spot validation");
 
-  // 4. Valid booking + 100% cancellation refund
+  // 4. Valid booking + Start PIN check-in enforcement + 100% cancellation refund
   const createdRes = await fetch(`${BASE}/api/bookings`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", cookie: userCookie },
     body: JSON.stringify({
       companionId: compId,
       hours: 2,
@@ -110,18 +136,33 @@ async function run() {
   });
   assert.equal(createdRes.status, 200);
   const created = await createdRes.json();
+
+  const wrongPin = await fetch(`${BASE}/api/bookings`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", cookie: userCookie },
+    body: JSON.stringify({ id: created.booking.id, action: "checkin", pin: "0000" }),
+  });
+  assert.equal(wrongPin.status, 400, "Wrong 4-digit Start PIN must be rejected");
+
+  const rightPin = await fetch(`${BASE}/api/bookings`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", cookie: userCookie },
+    body: JSON.stringify({ id: created.booking.id, action: "checkin", pin: created.booking.otpCode }),
+  });
+  assert.equal(rightPin.status, 200, "Valid 4-digit Start PIN should check in");
+
   const cancelRes = await fetch(`${BASE}/api/bookings`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", cookie: userCookie },
     body: JSON.stringify({ id: created.booking.id, action: "cancel", hoursBefore: 24 }),
   }).then((r) => r.json());
   assert.equal(cancelRes.refundPct, 100, "24h+ cancel should give 100% refund");
-  console.log("PASS 4: Escrow booking + 24h cancellation refund");
+  console.log("PASS 4: Escrow booking, 4-digit PIN check-in & 24h cancellation refund");
 
   // 5. Server-side chat masking (phone, @handle, UPI ID, external link)
   const chatRes = await fetch(`${BASE}/api/chat`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", cookie: userCookie },
     body: JSON.stringify({
       companionId: compId,
       text: "Call 9876543210 or @myinsta or pay rahul@okaxis at https://wa.me/919876543210",
@@ -192,14 +233,14 @@ async function run() {
   // 10. Break-test: Invalid action, oversized chat, unauthenticated KYC PATCH
   const badAction = await fetch(`${BASE}/api/bookings`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", cookie: userCookie },
     body: JSON.stringify({ id: "non-existent", action: "hack" }),
   });
   assert.equal(badAction.status, 400, "Invalid booking action must return 400");
 
   const longChat = await fetch(`${BASE}/api/chat`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", cookie: userCookie },
     body: JSON.stringify({ companionId: compId, text: "a".repeat(600) }),
   });
   assert.equal(longChat.status, 400, "Oversized chat message must return 400");

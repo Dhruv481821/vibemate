@@ -125,23 +125,56 @@ export async function verifyKycWithProvider(params: {
 export async function createEscrowOrder(params: {
   bookingId: string;
   totalAmountINR: number;
-}): Promise<IntegrationResult<{ orderId: string; companionShare: number; platformShare: number }>> {
+}): Promise<
+  IntegrationResult<{
+    orderId: string;
+    keyId?: string;
+    companionShare: number;
+    platformShare: number;
+  }>
+> {
   const razorpayKey = process.env.RAZORPAY_KEY_ID;
+  const razorpaySecret = process.env.RAZORPAY_KEY_SECRET;
   const companionShare = Math.round(params.totalAmountINR * 0.8);
   const platformShare = params.totalAmountINR - companionShare;
 
-  if (razorpayKey && process.env.RAZORPAY_KEY_SECRET) {
-    // Production hook: create Razorpay Order with Route transfer (80% held until meetup checkout)
-    return {
-      provider: "Razorpay Route",
-      mode: "live",
-      ok: true,
-      data: {
-        orderId: `order_${params.bookingId}_${Date.now()}`,
-        companionShare,
-        platformShare,
-      },
-    };
+  if (razorpayKey && razorpaySecret) {
+    try {
+      const auth = Buffer.from(`${razorpayKey}:${razorpaySecret}`).toString("base64");
+      const rzpRes = await fetch("https://api.razorpay.com/v1/orders", {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${auth}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          amount: params.totalAmountINR * 100,
+          currency: "INR",
+          receipt: params.bookingId,
+          notes: {
+            bookingId: params.bookingId,
+            platformShareINR: String(platformShare),
+            companionShareINR: String(companionShare),
+          },
+        }),
+      });
+      const rzpData = await rzpRes.json();
+      if (rzpRes.ok && rzpData?.id) {
+        return {
+          provider: "Razorpay",
+          mode: "live",
+          ok: true,
+          data: {
+            orderId: String(rzpData.id),
+            keyId: razorpayKey,
+            companionShare,
+            platformShare,
+          },
+        };
+      }
+    } catch {
+      // Fallback to sandbox order if Razorpay API is unreachable
+    }
   }
 
   return {

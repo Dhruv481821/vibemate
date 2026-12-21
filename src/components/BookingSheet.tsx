@@ -84,6 +84,7 @@ export function BookingSheet({
       checkedIn: false,
     };
 
+    let openedRazorpay = false;
     try {
       const res = await fetch("/api/bookings", {
         method: "POST",
@@ -101,14 +102,50 @@ export function BookingSheet({
         if (data.booking) {
           createdBooking = { ...data.booking, totalAmount };
         }
+        if (
+          data.escrow?.mode === "live" &&
+          data.escrow?.data?.orderId &&
+          data.escrow?.data?.keyId
+        ) {
+          openedRazorpay = true;
+          const loadScript = () =>
+            new Promise<boolean>((resolve) => {
+              if ((window as unknown as { Razorpay?: unknown }).Razorpay) {
+                resolve(true);
+                return;
+              }
+              const s = document.createElement("script");
+              s.src = "https://checkout.razorpay.com/v1/checkout.js";
+              s.onload = () => resolve(true);
+              s.onerror = () => resolve(false);
+              document.body.appendChild(s);
+            });
+          const ready = await loadScript();
+          if (ready && (window as unknown as { Razorpay?: new (opts: Record<string, unknown>) => { open: () => void } }).Razorpay) {
+            const Rzp = (window as unknown as { Razorpay: new (opts: Record<string, unknown>) => { open: () => void } }).Razorpay;
+            new Rzp({
+              key: data.escrow.data.keyId,
+              amount: totalAmount * 100,
+              currency: "INR",
+              name: "VibeMate",
+              description: `Escrow Booking with ${companion.name}`,
+              order_id: data.escrow.data.orderId,
+              theme: { color: "#4F46E5" },
+              handler: () => onConfirm(createdBooking),
+            }).open();
+            return;
+          }
+        }
       }
     } catch {
       // Fallback to local booking object if offline
     }
 
-    setTimeout(() => {
-      onConfirm(createdBooking);
-    }, 1200);
+    if (!openedRazorpay) {
+      setTimeout(() => {
+        onConfirm(createdBooking);
+      }, 650);
+    }
   };
 
   return (

@@ -1,9 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureNeonTables } from "@/lib/db";
-import { checkRateLimit, getClientIp } from "@/lib/security";
+import {
+  checkRateLimit,
+  getClientIp,
+  getServerSession,
+  verifySameOrigin,
+} from "@/lib/security";
 import { getStore } from "@/lib/store";
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Cross-origin request blocked" }, { status: 403 });
+  }
+  const session = await getServerSession();
+  if (!session) {
+    return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  }
   const ip = getClientIp(req);
   const rl = checkRateLimit(`review:${ip}`, 5, 10 * 60 * 1000);
   if (!rl.allowed) {
@@ -19,7 +31,7 @@ export async function POST(req: NextRequest) {
   const rating = Number(body.rating || 5);
   const comment = String(body.comment || "").trim();
   const tag = String(body.tag || "Verified Meetup");
-  const author = String(body.author || "Verified Guest");
+  const author = session.name || "Verified Guest";
 
   if (!companionId || rating < 1 || rating > 5 || !comment || comment.length > 400) {
     return NextResponse.json(

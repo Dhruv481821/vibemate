@@ -60,6 +60,7 @@ export const COMPANIONS: Companion[] = [];
 
 export interface BookingItem {
   id: string;
+  guestUserId?: string;
   companionId: string;
   companionName: string;
   companionPhoto: string;

@@ -20,6 +20,7 @@ export async function GET() {
   const sql = await ensureNeonTables();
   if (sql) {
     try {
+      await sql`ALTER TABLE vm_bookings ADD COLUMN IF NOT EXISTS guest_user_id TEXT`;
       const rows = await sql`SELECT * FROM vm_bookings ORDER BY created_at DESC`;
       const existingIds = new Set(store.bookings.map((b) => b.id));
       for (const r of rows) {
@@ -28,6 +29,7 @@ export async function GET() {
           const comp = store.companions.find((c) => c.id === String(r.companion_id));
           store.bookings.push({
             id,
+            guestUserId: r.guest_user_id ? String(r.guest_user_id) : undefined,
             companionId: String(r.companion_id),
             companionName: String(r.companion_name),
             companionPhoto:
@@ -52,8 +54,13 @@ export async function GET() {
       // Non-blocking fallback
     }
   }
+  const visibleBookings =
+    session.role === "ADMIN"
+      ? store.bookings
+      : store.bookings.filter((b) => b.guestUserId === session.userId);
+
   return NextResponse.json(
-    { bookings: store.bookings },
+    { bookings: visibleBookings },
     { headers: { "Cache-Control": "no-store, max-age=0" } }
   );
 }
@@ -111,6 +118,7 @@ export async function POST(req: NextRequest) {
 
   const booking = {
     id: bookingId,
+    guestUserId: session.userId,
     companionId: companion.id,
     companionName: companion.name,
     companionPhoto: companion.photos[0],
@@ -131,9 +139,10 @@ export async function POST(req: NextRequest) {
   const sql = getNeonSql();
   if (sql) {
     try {
+      await sql`ALTER TABLE vm_bookings ADD COLUMN IF NOT EXISTS guest_user_id TEXT`;
       await sql`
-        INSERT INTO vm_bookings (id, companion_id, companion_name, spot, date_label, time_slot, hours, total_amount, status, otp_code, checked_in)
-        VALUES (${booking.id}, ${booking.companionId}, ${booking.companionName}, ${booking.spot}, ${booking.dateLabel}, ${booking.timeSlot}, ${booking.hours}, ${booking.totalAmount}, ${booking.status}, ${booking.otpCode}, ${booking.checkedIn})
+        INSERT INTO vm_bookings (id, guest_user_id, companion_id, companion_name, spot, date_label, time_slot, hours, total_amount, status, otp_code, checked_in)
+        VALUES (${booking.id}, ${booking.guestUserId}, ${booking.companionId}, ${booking.companionName}, ${booking.spot}, ${booking.dateLabel}, ${booking.timeSlot}, ${booking.hours}, ${booking.totalAmount}, ${booking.status}, ${booking.otpCode}, ${booking.checkedIn})
       `;
     } catch {
       // Non-blocking fallback
@@ -163,6 +172,12 @@ export async function PATCH(req: NextRequest) {
   const booking = store.bookings.find((b) => b.id === id);
   if (!booking) {
     return NextResponse.json({ error: "Booking not found" }, { status: 404 });
+  }
+  if (session.role !== "ADMIN" && booking.guestUserId !== session.userId) {
+    return NextResponse.json(
+      { error: "Forbidden: You do not own this booking." },
+      { status: 403 }
+    );
   }
 
   if (action === "checkin") {

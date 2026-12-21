@@ -144,6 +144,26 @@ async function run() {
   });
   assert.equal(wrongPin.status, 400, "Wrong 4-digit Start PIN must be rejected");
 
+  // Cross-user IDOR check: another user must get 403 on someone else's booking
+  const user2Auth = await fetch(`${BASE}/api/auth`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "verify-otp",
+      phone: "9123456789",
+      otp: "123456",
+      name: "Attacker User",
+      dob: "1997-01-01",
+    }),
+  });
+  const user2Cookie = user2Auth.headers.get("set-cookie").split(";")[0];
+  const idorAttempt = await fetch(`${BASE}/api/bookings`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", cookie: user2Cookie },
+    body: JSON.stringify({ id: created.booking.id, action: "cancel" }),
+  });
+  assert.equal(idorAttempt.status, 403, "Cross-user booking IDOR must return 403");
+
   const rightPin = await fetch(`${BASE}/api/bookings`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json", cookie: userCookie },
@@ -194,10 +214,17 @@ async function run() {
   assert.equal(authAdmin.status, 200, "Authenticated admin call must succeed");
   console.log("PASS 6: Admin role guard & session login");
 
-  // 7. Two-way review submission
-  const revRes = await fetch(`${BASE}/api/reviews`, {
+  // 7. Two-way review submission (auth required)
+  const unauthReview = await fetch(`${BASE}/api/reviews`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ companionId: compId, rating: 1, comment: "Fake" }),
+  });
+  assert.equal(unauthReview.status, 401, "Unauthenticated review must return 401");
+
+  const revRes = await fetch(`${BASE}/api/reviews`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", cookie: userCookie },
     body: JSON.stringify({
       companionId: compId,
       rating: 5,

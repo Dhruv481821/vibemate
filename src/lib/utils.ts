@@ -14,12 +14,24 @@ export function formatINR(amount: number): string {
 }
 
 /**
- * Masks phone numbers (10-digit Indian numbers, +91, etc.) and @handles / URLs
- * to enforce in-app only communication rules.
+ * Masks phone numbers, UPI IDs, external links (WhatsApp/Telegram/URLs),
+ * and @handles to enforce in-app only communication & escrow payments.
  */
 export function maskSensitiveText(text: string): { masked: string; didMask: boolean } {
   let didMask = false;
   let masked = text;
+
+  const linkRegex = /(?:https?:\/\/|www\.|wa\.me\/|t\.me\/)[^\s]+/gi;
+  if (linkRegex.test(masked)) {
+    didMask = true;
+    masked = masked.replace(linkRegex, "[masked-link]");
+  }
+
+  const upiRegex = /\b[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}\b/g;
+  if (upiRegex.test(masked)) {
+    didMask = true;
+    masked = masked.replace(upiRegex, "[masked-upi]");
+  }
 
   const phoneRegex = /(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}|\b\d{10}\b/g;
   if (phoneRegex.test(masked)) {

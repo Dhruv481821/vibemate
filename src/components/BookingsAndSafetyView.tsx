@@ -11,6 +11,8 @@ import {
   PhoneCall,
   Star,
   XCircle,
+  Share2,
+  Home,
 } from "lucide-react";
 import { BookingItem } from "@/data/companions";
 import { formatINR } from "@/lib/utils";
@@ -36,6 +38,9 @@ export function BookingsAndSafetyView({
   const [reviewComment, setReviewComment] = useState("");
   const [reviewError, setReviewError] = useState("");
   const [reviewedIds, setReviewedIds] = useState<Record<string, boolean>>({});
+  const [pinInputs, setPinInputs] = useState<Record<string, string>>({});
+  const [pinErrors, setPinErrors] = useState<Record<string, string>>({});
+  const [homeSafeIds, setHomeSafeIds] = useState<Record<string, string>>({});
   const holdIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const getDeviceCoords = (): Promise<string> =>
@@ -55,10 +60,45 @@ export function BookingsAndSafetyView({
       );
     });
 
-  const handleVerifiedCheckIn = async (bookingId: string) => {
+  const handleVerifiedCheckIn = async (booking: BookingItem) => {
+    const enteredPin = (pinInputs[booking.id] || "").trim();
+    if (enteredPin.length !== 4) {
+      setPinErrors((prev) => ({
+        ...prev,
+        [booking.id]: "Enter the 4-digit Meetup PIN to verify check-in.",
+      }));
+      return;
+    }
+    const res = await fetch("/api/bookings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: booking.id, action: "checkin", pin: enteredPin }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setPinErrors((prev) => ({
+        ...prev,
+        [booking.id]: data.error || "Invalid 4-digit PIN.",
+      }));
+      return;
+    }
+    setPinErrors((prev) => ({ ...prev, [booking.id]: "" }));
     const coords = await getDeviceCoords();
-    setGpsStatus(`Venue GPS locked: ${coords}`);
-    onCheckIn(bookingId);
+    setGpsStatus(`PIN verified & Venue GPS locked: ${coords}`);
+    onCheckIn(booking.id);
+  };
+
+  const handleShareTrustedContact = async (booking: BookingItem) => {
+    const text = `VibeMate Safety Check-In: Meeting ${booking.companionName} at ${booking.spot} (${booking.dateLabel}, ${booking.timeSlot}). Booking #${booking.id}.`;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title: "VibeMate Live Meetup Info", text });
+        return;
+      } catch {
+        // Fallback to WhatsApp share
+      }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 
   const handleCancelBooking = async (booking: BookingItem) => {
@@ -154,19 +194,28 @@ export function BookingsAndSafetyView({
             <h3 className="text-sm font-bold text-[#0F172A]">
               {sosTriggered ? "SOS Alert Active" : "Need Immediate Help?"}
             </h3>
-            {sosTriggered && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSosTriggered(false);
-                  setHoldProgress(0);
-                }}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] px-3 py-1 text-[11px] font-semibold text-white"
-              >
-                <PhoneCall className="h-3 w-3" />
-                I’m Safe (Cancel)
-              </button>
-            )}
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <a
+                  href="tel:112"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-red-700"
+                >
+                  <PhoneCall className="h-3 w-3" />
+                  Call 112 (Emergency)
+                </a>
+                {sosTriggered && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSosTriggered(false);
+                      setHoldProgress(0);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] px-3 py-1 text-[11px] font-semibold text-white"
+                  >
+                    <PhoneCall className="h-3 w-3" />
+                    I’m Safe (Cancel)
+                  </button>
+                )}
+              </div>
           </div>
 
           {/* Compact 2-Second Hold-to-Trigger Circular Ring */}
@@ -266,17 +315,27 @@ export function BookingsAndSafetyView({
               </div>
 
               {/* Check-in OTP & Actions */}
-              <div className="mt-3.5 flex items-center justify-between border-t border-[#0F172A]/8 pt-3">
-                <div className="flex items-center gap-2 text-xs">
-                  <KeyRound className="h-3.5 w-3.5 text-[#4F46E5]" />
-                  <span className="text-[#475569]">Meetup OTP:</span>
-                  <span className="rounded-lg bg-[#EEF1F6] px-2 py-0.5 font-mono font-bold text-[#0F172A]">
-                    {booking.otpCode}
-                  </span>
+              <div className="mt-3.5 space-y-2.5 border-t border-[#0F172A]/8 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs">
+                    <KeyRound className="h-3.5 w-3.5 text-[#4F46E5]" />
+                    <span className="text-[#475569]">Meetup Start PIN:</span>
+                    <span className="rounded-lg bg-[#EEF1F6] px-2 py-0.5 font-mono font-bold text-[#0F172A]">
+                      {booking.otpCode}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleShareTrustedContact(booking)}
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#0F172A]/12 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#0F172A] hover:border-[#4F46E5]/35"
+                  >
+                    <Share2 className="h-3 w-3 text-[#4F46E5]" />
+                    Share with Trusted Contact
+                  </button>
                 </div>
 
                 {booking.status !== "completed" ? (
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-end gap-2">
                     {booking.status === "upcoming" && (
                       <motion.button
                         whileTap={{ scale: 0.95 }}
@@ -297,32 +356,78 @@ export function BookingsAndSafetyView({
                         End Meetup & Release Escrow
                       </motion.button>
                     ) : (
-                      <motion.button
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => handleVerifiedCheckIn(booking.id)}
-                        className="rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white"
-                      >
-                        Verify OTP & GPS Check-In
-                      </motion.button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={4}
+                          placeholder="Enter 4-digit PIN"
+                          value={pinInputs[booking.id] || ""}
+                          onChange={(e) =>
+                            setPinInputs((prev) => ({
+                              ...prev,
+                              [booking.id]: e.target.value.replace(/\D/g, "").slice(0, 4),
+                            }))
+                          }
+                          className="w-32 rounded-xl border border-[#0F172A]/15 px-3 py-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+                        />
+                        <motion.button
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => handleVerifiedCheckIn(booking)}
+                          className="rounded-xl bg-[#0F172A] px-3.5 py-2 text-xs font-semibold text-white"
+                        >
+                          Verify PIN &amp; GPS Check-In
+                        </motion.button>
+                      </div>
                     )}
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#0D9488]">
                       Completed • {formatINR(booking.totalAmount)}
                     </span>
-                    {!reviewedIds[booking.id] && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setReviewingId(reviewingId === booking.id ? null : booking.id)
-                        }
-                        className="rounded-xl bg-[#EEF2FF] px-3 py-1.5 text-xs font-semibold text-[#4F46E5]"
-                      >
-                        Rate Meetup
-                      </button>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {homeSafeIds[booking.id] ? (
+                        <span className="inline-flex items-center gap-1 rounded-xl bg-[#E6F7F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#0D9488]">
+                          <Home className="h-3 w-3" />
+                          Home Safe ({homeSafeIds[booking.id]})
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setHomeSafeIds((prev) => ({
+                              ...prev,
+                              [booking.id]: new Date().toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              }),
+                            }))
+                          }
+                          className="inline-flex items-center gap-1 rounded-xl border border-[#0D9488]/30 bg-[#E6F7F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#0D9488]"
+                        >
+                          <Home className="h-3 w-3" />
+                          I’m Home Safe
+                        </button>
+                      )}
+                      {!reviewedIds[booking.id] && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setReviewingId(reviewingId === booking.id ? null : booking.id)
+                          }
+                          className="rounded-xl bg-[#EEF2FF] px-3 py-1.5 text-xs font-semibold text-[#4F46E5]"
+                        >
+                          Rate Meetup
+                        </button>
+                      )}
+                    </div>
                   </div>
+                )}
+                {pinErrors[booking.id] && (
+                  <p className="text-right text-[11px] font-medium text-red-600">
+                    {pinErrors[booking.id]}
+                  </p>
                 )}
               </div>
 

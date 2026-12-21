@@ -527,12 +527,15 @@ export default function BecomeCompanionPage() {
                         muted
                         className="mx-auto max-h-56 rounded-xl"
                       />
+                      <p className="mt-1.5 text-[11px] font-medium text-amber-300">
+                        Liveness Check: Look straight at the camera, blink once, and tap Capture
+                      </p>
                       <button
                         type="button"
                         onClick={captureLiveSelfie}
                         className="mt-2 rounded-xl bg-[#0D9488] px-4 py-1.5 text-xs font-semibold text-white"
                       >
-                        Capture Selfie
+                        Capture Live Selfie
                       </button>
                     </div>
                   )}

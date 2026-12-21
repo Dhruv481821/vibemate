@@ -102,9 +102,18 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Booking not found" }, { status: 404 });
   }
 
-  if (action === "checkin" || action === "accept") {
+  if (action === "checkin") {
+    const providedPin = String(body.pin || "").trim();
+    if (!providedPin || providedPin !== booking.otpCode) {
+      return NextResponse.json(
+        { error: "Invalid 4-digit Meetup Start PIN. Both parties must verify the PIN in person." },
+        { status: 400 }
+      );
+    }
     booking.status = "active";
-    if (action === "checkin") booking.checkedIn = true;
+    booking.checkedIn = true;
+  } else if (action === "accept") {
+    booking.status = "active";
   } else if (action === "complete") {
     booking.status = "completed";
   } else if (action === "reject") {

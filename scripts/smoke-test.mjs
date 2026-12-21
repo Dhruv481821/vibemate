@@ -118,19 +118,21 @@ async function run() {
   assert.equal(cancelRes.refundPct, 100, "24h+ cancel should give 100% refund");
   console.log("PASS 4: Escrow booking + 24h cancellation refund");
 
-  // 5. Server-side chat masking
+  // 5. Server-side chat masking (phone, @handle, UPI ID, external link)
   const chatRes = await fetch(`${BASE}/api/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       companionId: compId,
-      text: "Call me on 9876543210 or @myinsta",
+      text: "Call 9876543210 or @myinsta or pay rahul@okaxis at https://wa.me/919876543210",
     }),
   }).then((r) => r.json());
   assert.equal(chatRes.didMask, true);
   assert.ok(chatRes.message.text.includes("[masked-number]"));
   assert.ok(chatRes.message.text.includes("[masked-handle]"));
-  console.log("PASS 5: Server-side phone & @handle masking");
+  assert.ok(chatRes.message.text.includes("[masked-upi]"));
+  assert.ok(chatRes.message.text.includes("[masked-link]"));
+  console.log("PASS 5: Server-side phone, @handle, UPI & link masking");
 
   // 6. Admin guard (403 without cookie, 200 with Admin login cookie)
   const unauthAdmin = await fetch(`${BASE}/api/admin/moderation`);

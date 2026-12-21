@@ -37,11 +37,45 @@ export default function CompanionDashboardPage() {
   const [data, setData] = useState<CompanionDashboardData | null>(null);
   const [companionId, setCompanionId] = useState("");
   const [boostActive, setBoostActive] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editHeadline, setEditHeadline] = useState("");
+  const [editBio, setEditBio] = useState("");
+  const [editRate, setEditRate] = useState("299");
+  const [editSpots, setEditSpots] = useState("");
+  const [saveMsg, setSaveMsg] = useState("");
 
   const loadDashboard = async (id: string) => {
-    const res = await fetch(`/api/companion?companionId=${id}`);
+    const res = await fetch(`/api/companion?companionId=${id}`, { cache: "no-store" });
     const json = await res.json();
     setData(json);
+    if (json?.companion) {
+      setEditHeadline(json.companion.headline || "");
+      setEditBio(json.companion.bio || "");
+      setEditRate(String(json.companion.hourlyRate || 299));
+      setEditSpots((json.companion.publicSpots || []).join(", "));
+    }
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!data?.companion) return;
+    setSaveMsg("");
+    const res = await fetch("/api/companion", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        companionId: data.companion.id,
+        headline: editHeadline,
+        bio: editBio,
+        hourlyRate: Number(editRate),
+        publicSpots: editSpots,
+      }),
+    });
+    if (res.ok) {
+      setSaveMsg("Profile updated!");
+      setEditing(false);
+      loadDashboard(companionId);
+    }
   };
 
   useEffect(() => {
@@ -175,19 +209,94 @@ export default function CompanionDashboardPage() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={toggleAvailability}
-                className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold transition ${
-                  data.companion.availableNow
-                    ? "bg-[#0D9488] text-white"
-                    : "bg-[#EEF1F6] text-[#475569]"
-                }`}
-              >
-                <Radio className="h-3.5 w-3.5" />
-                {data.companion.availableNow ? "Available Today: ON" : "Offline"}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditing((v) => !v)}
+                  className="rounded-2xl border border-[#0F172A]/15 bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A]"
+                >
+                  {editing ? "Cancel Edit" : "Edit Profile"}
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleAvailability}
+                  className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold transition ${
+                    data.companion.availableNow
+                      ? "bg-[#0D9488] text-white"
+                      : "bg-[#EEF1F6] text-[#475569]"
+                  }`}
+                >
+                  <Radio className="h-3.5 w-3.5" />
+                  {data.companion.availableNow ? "Available Today: ON" : "Offline"}
+                </button>
+              </div>
             </div>
+
+            {saveMsg && (
+              <p className="rounded-2xl bg-[#E6F7F5] px-4 py-2.5 text-xs font-semibold text-[#0D9488]">
+                {saveMsg}
+              </p>
+            )}
+
+            {editing && (
+              <form
+                onSubmit={handleSaveProfile}
+                className="space-y-3 rounded-3xl border border-[#0F172A]/10 bg-white p-5"
+              >
+                <h2 className="text-sm font-bold text-[#0F172A]">Edit Companion Profile</h2>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="text-xs font-semibold text-[#0F172A]">Headline</label>
+                    <input
+                      required
+                      value={editHeadline}
+                      onChange={(e) => setEditHeadline(e.target.value)}
+                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2 text-xs outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#0F172A]">
+                      Hourly Rate (₹199+)
+                    </label>
+                    <input
+                      type="number"
+                      min={199}
+                      max={5000}
+                      required
+                      value={editRate}
+                      onChange={(e) => setEditRate(e.target.value)}
+                      className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2 text-xs outline-none"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-[#0F172A]">Bio</label>
+                  <textarea
+                    rows={2}
+                    value={editBio}
+                    onChange={(e) => setEditBio(e.target.value)}
+                    className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2 text-xs outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-[#0F172A]">
+                    Public Meetup Spots
+                  </label>
+                  <input
+                    required
+                    value={editSpots}
+                    onChange={(e) => setEditSpots(e.target.value)}
+                    className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2 text-xs outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="rounded-2xl bg-[#4F46E5] px-5 py-2.5 text-xs font-semibold text-white"
+                >
+                  Save Changes
+                </button>
+              </form>
+            )}
 
             {/* Companion Featured Boost Plan */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#4F46E5]/20 bg-gradient-to-r from-[#EEF2FF] to-white p-4">

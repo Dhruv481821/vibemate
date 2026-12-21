@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ensureNeonTables } from "@/lib/db";
 import { getStore } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const store = getStore();
@@ -54,7 +57,7 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const body = await req.json();
   const store = getStore();
-  const companionId = String(body.companionId || "aarav-blr");
+  const companionId = String(body.companionId || "");
   const companion = store.companions.find((c) => c.id === companionId);
 
   if (!companion) {
@@ -63,6 +66,40 @@ export async function PATCH(req: NextRequest) {
 
   if (typeof body.availableNow === "boolean") {
     companion.availableNow = body.availableNow;
+  }
+  if (typeof body.headline === "string" && body.headline.trim()) {
+    companion.headline = body.headline.trim();
+  }
+  if (typeof body.bio === "string" && body.bio.trim()) {
+    companion.bio = body.bio.trim();
+  }
+  if (body.hourlyRate !== undefined) {
+    const rate = Number(body.hourlyRate);
+    if (rate >= 199 && rate <= 5000) {
+      companion.hourlyRate = rate;
+    }
+  }
+  if (typeof body.publicSpots === "string" && body.publicSpots.trim()) {
+    companion.publicSpots = body.publicSpots
+      .split(",")
+      .map((s: string) => s.trim())
+      .filter(Boolean);
+  }
+
+  const sql = await ensureNeonTables();
+  if (sql) {
+    try {
+      await sql`
+        UPDATE vm_companions
+        SET headline = ${companion.headline},
+            bio = ${companion.bio},
+            hourly_rate = ${companion.hourlyRate},
+            public_spots = ${companion.publicSpots.join(", ")}
+        WHERE id = ${companion.id}
+      `;
+    } catch {
+      // Non-blocking fallback
+    }
   }
 
   return NextResponse.json({ ok: true, companion });

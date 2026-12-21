@@ -20,6 +20,7 @@ import {
   BookOpen,
   Dumbbell,
   Heart,
+  Flag,
 } from "lucide-react";
 
 function getInterestIcon(label: string) {
@@ -61,6 +62,7 @@ interface ProfileDetailModalProps {
   privacyMode: boolean;
   onClose: () => void;
   onBook: (companion: Companion) => void;
+  onBlockReport?: (companion: Companion) => void;
 }
 
 export function ProfileDetailModal({
@@ -68,6 +70,7 @@ export function ProfileDetailModal({
   privacyMode,
   onClose,
   onBook,
+  onBlockReport,
 }: ProfileDetailModalProps) {
   const [activePhoto, setActivePhoto] = useState(0);
 
@@ -262,6 +265,19 @@ export function ProfileDetailModal({
                 ))}
               </div>
             </div>
+
+            {onBlockReport && (
+              <div className="mt-5 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => onBlockReport(companion)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                >
+                  <Flag className="h-3.5 w-3.5" />
+                  Report &amp; Block Profile
+                </button>
+              </div>
+            )}
           </div>
         </div>
 

@@ -5,13 +5,48 @@ import { checkRateLimit, getClientIp } from "@/lib/security";
 import { getStore } from "@/lib/store";
 import { maskSensitiveText } from "@/lib/utils";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   const companionId = req.nextUrl.searchParams.get("companionId");
   const store = getStore();
-  if (companionId) {
-    return NextResponse.json({ messages: store.chats[companionId] ?? [] });
+  const sql = await ensureNeonTables();
+  if (sql) {
+    try {
+      const rows = companionId
+        ? await sql`SELECT * FROM vm_chat_messages WHERE companion_id = ${companionId} ORDER BY created_at ASC`
+        : await sql`SELECT * FROM vm_chat_messages ORDER BY created_at ASC`;
+      for (const r of rows) {
+        const cid = String(r.companion_id);
+        const mid = String(r.id);
+        const list = store.chats[cid] ?? [];
+        if (!list.some((m) => m.id === mid)) {
+          list.push({
+            id: mid,
+            sender: (r.sender === "companion" || r.sender === "system" ? r.sender : "user") as
+              | "user"
+              | "companion"
+              | "system",
+            text: String(r.text),
+            time: "Synced",
+          });
+          store.chats[cid] = list;
+        }
+      }
+    } catch {
+      // Non-blocking fallback
+    }
   }
-  return NextResponse.json({ chats: store.chats });
+  if (companionId) {
+    return NextResponse.json(
+      { messages: store.chats[companionId] ?? [] },
+      { headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
+  }
+  return NextResponse.json(
+    { chats: store.chats },
+    { headers: { "Cache-Control": "no-store, max-age=0" } }
+  );
 }
 
 export async function POST(req: NextRequest) {

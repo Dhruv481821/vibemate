@@ -73,6 +73,22 @@ export default function VibeMateApp() {
         }
       })
       .catch(() => {});
+    fetch("/api/bookings", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d.bookings)) {
+          setBookings(d.bookings);
+        }
+      })
+      .catch(() => {});
+    fetch("/api/chat", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.chats && typeof d.chats === "object") {
+          setChats(d.chats);
+        }
+      })
+      .catch(() => {});
   }, []);
   const [bookingTarget, setBookingTarget] = useState<Companion | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -85,11 +101,31 @@ export default function VibeMateApp() {
   const [userAvatar, setUserAvatar] = useState<string | null>(null);
   const [bookings, setBookings] = useState<BookingItem[]>(INITIAL_BOOKINGS);
   const [chats, setChats] = useState<Record<string, ChatMessage[]>>(INITIAL_CHATS);
+  const [blockedIds, setBlockedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (activeTab !== "chat") return;
+    const id = setInterval(() => {
+      fetch("/api/chat", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.chats && typeof d.chats === "object") {
+            setChats(d.chats);
+          }
+        })
+        .catch(() => {});
+    }, 5000);
+    return () => clearInterval(id);
+  }, [activeTab]);
 
   useEffect(() => {
     try {
       const savedAvatar = localStorage.getItem("vibemate_user_avatar");
       if (savedAvatar) setUserAvatar(savedAvatar);
+      const savedBlocked = JSON.parse(
+        localStorage.getItem("vibemate_blocked_ids") || "[]"
+      );
+      if (Array.isArray(savedBlocked)) setBlockedIds(savedBlocked);
     } catch {
       // ignore
     }
@@ -119,6 +155,7 @@ export default function VibeMateApp() {
 
   const filteredCompanions = useMemo(() => {
     return companionsList.filter((c) => {
+      if (blockedIds.includes(c.id)) return false;
       const isCompleteVerified =
         c.verifiedId &&
         Boolean(c.name?.trim() && c.area?.trim() && c.headline?.trim()) &&
@@ -137,7 +174,7 @@ export default function VibeMateApp() {
         c.city.toLowerCase().includes(q);
       return cityMatch && availMatch && budgetMatch && queryMatch;
     });
-  }, [companionsList, selectedCity, onlyAvailable, underBudget, searchQuery]);
+  }, [companionsList, blockedIds, selectedCity, onlyAvailable, underBudget, searchQuery]);
 
   const handleConfirmBooking = (newBooking: BookingItem) => {
     setBookings((prev) => [newBooking, ...prev]);
@@ -169,11 +206,38 @@ export default function VibeMateApp() {
   };
 
   const handleCompleteBooking = (bookingId: string) => {
+    fetch("/api/bookings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: bookingId, action: "complete" }),
+    }).catch(() => {});
     setBookings((prev) =>
       prev.map((b) =>
         b.id === bookingId ? { ...b, status: "completed" } : b
       )
     );
+  };
+
+  const handleBlockOrReport = (companion: Companion) => {
+    setBlockedIds((prev) => {
+      const next = prev.includes(companion.id) ? prev : [...prev, companion.id];
+      try {
+        localStorage.setItem("vibemate_blocked_ids", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+    fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: currentUser?.name || "VibeMate User",
+        email: "safety-report@vibemate.in",
+        message: `User reported & blocked companion ${companion.name} (${companion.id}) from Explore.`,
+      }),
+    }).catch(() => {});
+    setSelectedCompanion(null);
   };
 
   const handleCancelBooking = (bookingId: string) => {
@@ -718,6 +782,7 @@ export default function VibeMateApp() {
               privacyMode={privacyMode}
               onClose={() => setSelectedCompanion(null)}
               onBook={(comp) => setBookingTarget(comp)}
+              onBlockReport={handleBlockOrReport}
             />
           )}
         </AnimatePresence>

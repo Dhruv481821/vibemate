@@ -1,12 +1,52 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getNeonSql } from "@/lib/db";
+import { ensureNeonTables, getNeonSql } from "@/lib/db";
 import { createEscrowOrder } from "@/lib/integrations";
 import { checkRateLimit, getClientIp } from "@/lib/security";
 import { getStore } from "@/lib/store";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const store = getStore();
-  return NextResponse.json({ bookings: store.bookings });
+  const sql = await ensureNeonTables();
+  if (sql) {
+    try {
+      const rows = await sql`SELECT * FROM vm_bookings ORDER BY created_at DESC`;
+      const existingIds = new Set(store.bookings.map((b) => b.id));
+      for (const r of rows) {
+        const id = String(r.id);
+        if (!existingIds.has(id)) {
+          const comp = store.companions.find((c) => c.id === String(r.companion_id));
+          store.bookings.push({
+            id,
+            companionId: String(r.companion_id),
+            companionName: String(r.companion_name),
+            companionPhoto:
+              comp?.photos[0] ||
+              "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=75&fm=webp",
+            city: (comp?.city || "Bengaluru") as "Bengaluru" | "Mumbai" | "Delhi NCR",
+            spot: String(r.spot),
+            dateLabel: String(r.date_label),
+            timeSlot: String(r.time_slot),
+            hours: Number(r.hours),
+            totalAmount: Number(r.total_amount),
+            status: (r.status === "active" || r.status === "completed" ? r.status : "upcoming") as
+              | "upcoming"
+              | "active"
+              | "completed",
+            otpCode: String(r.otp_code),
+            checkedIn: Boolean(r.checked_in),
+          });
+        }
+      }
+    } catch {
+      // Non-blocking fallback
+    }
+  }
+  return NextResponse.json(
+    { bookings: store.bookings },
+    { headers: { "Cache-Control": "no-store, max-age=0" } }
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -118,12 +158,28 @@ export async function PATCH(req: NextRequest) {
     booking.status = "completed";
   } else if (action === "reject") {
     store.bookings = store.bookings.filter((b) => b.id !== id);
+    const sql = getNeonSql();
+    if (sql) {
+      try {
+        await sql`DELETE FROM vm_bookings WHERE id = ${id}`;
+      } catch {
+        // Non-blocking fallback
+      }
+    }
     return NextResponse.json({ ok: true, refunded: true, id });
   } else if (action === "cancel") {
     const hoursBefore = Number(body.hoursBefore ?? 24);
     const refundPct = hoursBefore >= 24 ? 100 : hoursBefore >= 6 ? 50 : 0;
     const refundAmount = Math.round((booking.totalAmount * refundPct) / 100);
     store.bookings = store.bookings.filter((b) => b.id !== id);
+    const sql = getNeonSql();
+    if (sql) {
+      try {
+        await sql`DELETE FROM vm_bookings WHERE id = ${id}`;
+      } catch {
+        // Non-blocking fallback
+      }
+    }
     return NextResponse.json({
       ok: true,
       cancelled: true,

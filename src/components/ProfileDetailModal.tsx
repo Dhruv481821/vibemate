@@ -60,6 +60,8 @@ import { formatINR } from "@/lib/utils";
 interface ProfileDetailModalProps {
   companion: Companion;
   privacyMode: boolean;
+  isFavorite?: boolean;
+  onToggleFavorite?: (id: string) => void;
   onClose: () => void;
   onBook: (companion: Companion) => void;
   onBlockReport?: (companion: Companion) => void;
@@ -68,6 +70,8 @@ interface ProfileDetailModalProps {
 export function ProfileDetailModal({
   companion,
   privacyMode,
+  isFavorite = false,
+  onToggleFavorite,
   onClose,
   onBook,
   onBlockReport,
@@ -96,15 +100,29 @@ export function ProfileDetailModal({
         onClick={(e) => e.stopPropagation()}
         className="relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[2rem] bg-[#F7F8FA] shadow-2xl sm:rounded-[2rem]"
       >
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close profile"
-          className="absolute right-4 top-4 z-30 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition hover:bg-black/65"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        {/* Close & Save Buttons */}
+        <div className="absolute right-4 top-4 z-30 flex items-center gap-2">
+          {onToggleFavorite && (
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(companion.id)}
+              aria-label={isFavorite ? "Remove from saved" : "Save profile"}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition hover:bg-black/65"
+            >
+              <Heart
+                className={`h-4 w-4 ${isFavorite ? "fill-rose-500 text-rose-500" : "text-white"}`}
+              />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close profile"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition hover:bg-black/65"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
 
         {/* Scrollable Content */}
         <div className="no-scrollbar flex-1 overflow-y-auto pb-28">
@@ -207,6 +225,12 @@ export function ProfileDetailModal({
               <p className="mt-1.5 text-sm leading-relaxed text-[#334155]">
                 {companion.bio}
               </p>
+              {companion.introGreeting && (
+                <div className="mt-3 rounded-2xl border border-[#4F46E5]/15 bg-[#EEF2FF]/70 px-3.5 py-2.5 text-xs text-[#3730A3]">
+                  <span className="font-semibold">Quick Intro: </span>
+                  “{companion.introGreeting}”
+                </div>
+              )}
             </div>
 
             {/* Interests */}

@@ -20,7 +20,20 @@ export const CATEGORIES: CategoryOption[] = [
   { id: "tour", label: "City Walk" },
 ];
 
-export const CITIES = ["All Cities", "Bengaluru", "Mumbai", "Delhi NCR"] as const;
+export const CITIES = [
+  "All Cities",
+  "Bengaluru",
+  "Mumbai",
+  "Delhi NCR",
+  "Pune",
+  "Hyderabad",
+  "Jaipur",
+  "Chandigarh",
+  "Ahmedabad",
+  "Chennai",
+  "Kolkata",
+  "Goa",
+] as const;
 
 export interface CompanionReview {
   id: string;
@@ -35,10 +48,11 @@ export interface Companion {
   id: string;
   name: string;
   age: number;
-  city: "Bengaluru" | "Mumbai" | "Delhi NCR";
+  city: string;
   area: string;
   headline: string;
   bio: string;
+  introGreeting?: string;
   hourlyRate: number;
   rating: number;
   reviewCount: number;

@@ -8,7 +8,7 @@ import {
   verifySameOrigin,
 } from "@/lib/security";
 import { getStore } from "@/lib/store";
-import type { CategoryId, Companion } from "@/data/companions";
+import { CITIES, type CategoryId, type Companion } from "@/data/companions";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +40,7 @@ export async function GET(req: NextRequest) {
       `;
       await sql`ALTER TABLE vm_companions ADD COLUMN IF NOT EXISTS kyc_status TEXT NOT NULL DEFAULT 'UNDER_REVIEW'`;
       await sql`ALTER TABLE vm_companions ADD COLUMN IF NOT EXISTS photos_json TEXT`;
+      await sql`ALTER TABLE vm_companions ADD COLUMN IF NOT EXISTS intro_greeting TEXT`;
       const rows = await sql`SELECT * FROM vm_companions ORDER BY created_at DESC`;
       const existingIds = new Set(store.companions.map((c) => c.id));
       for (const r of rows) {
@@ -65,6 +66,7 @@ export async function GET(req: NextRequest) {
             area: String(r.area),
             headline: String(r.headline),
             bio: String(r.bio),
+            introGreeting: r.intro_greeting ? String(r.intro_greeting) : undefined,
             hourlyRate: Number(r.hourly_rate),
             rating: 5.0,
             reviewCount: 0,
@@ -118,12 +120,13 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const name = String(body.name || "").trim();
   const age = Number(body.age || 24);
-  const city = (["Bengaluru", "Mumbai", "Delhi NCR"].includes(String(body.city))
-    ? String(body.city)
-    : "Bengaluru") as Companion["city"];
+  const allowedCities = CITIES.filter((c) => c !== "All Cities") as readonly string[];
+  const rawCity = String(body.city || "").trim();
+  const city = allowedCities.includes(rawCity) ? rawCity : "Bengaluru";
   const area = String(body.area || "").trim();
   const headline = String(body.headline || "").trim();
   const bio = String(body.bio || "").trim();
+  const introGreeting = String(body.introGreeting || "").trim().slice(0, 140);
   const hourlyRate = Number(body.hourlyRate || 299);
   const languages = Array.isArray(body.languages)
     ? body.languages.map(String)
@@ -167,6 +170,7 @@ export async function POST(req: NextRequest) {
     area,
     headline,
     bio: bio || headline,
+    introGreeting: introGreeting || undefined,
     hourlyRate,
     rating: 5.0,
     reviewCount: 0,
@@ -211,9 +215,10 @@ export async function POST(req: NextRequest) {
       `;
       await sql`ALTER TABLE vm_companions ADD COLUMN IF NOT EXISTS kyc_status TEXT NOT NULL DEFAULT 'UNDER_REVIEW'`;
       await sql`ALTER TABLE vm_companions ADD COLUMN IF NOT EXISTS photos_json TEXT`;
+      await sql`ALTER TABLE vm_companions ADD COLUMN IF NOT EXISTS intro_greeting TEXT`;
       await sql`
-        INSERT INTO vm_companions (id, name, age, city, area, headline, bio, hourly_rate, languages, interests, public_spots, bill_rule, photo_url, photos_json, kyc_status)
-        VALUES (${id}, ${name}, ${age}, ${city}, ${area}, ${headline}, ${newCompanion.bio}, ${hourlyRate}, ${languages.join(", ")}, ${interests.join(", ")}, ${publicSpots.join(", ")}, ${billRule}, ${photoUrl}, ${JSON.stringify(photos)}, 'UNDER_REVIEW')
+        INSERT INTO vm_companions (id, name, age, city, area, headline, bio, intro_greeting, hourly_rate, languages, interests, public_spots, bill_rule, photo_url, photos_json, kyc_status)
+        VALUES (${id}, ${name}, ${age}, ${city}, ${area}, ${headline}, ${newCompanion.bio}, ${introGreeting || null}, ${hourlyRate}, ${languages.join(", ")}, ${interests.join(", ")}, ${publicSpots.join(", ")}, ${billRule}, ${photoUrl}, ${JSON.stringify(photos)}, 'UNDER_REVIEW')
       `;
     } catch {
       // Non-blocking fallback

@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   EyeOff,
+  Heart,
 } from "lucide-react";
 import { Companion } from "@/data/companions";
 import { formatINR } from "@/lib/utils";
@@ -16,12 +17,16 @@ import { formatINR } from "@/lib/utils";
 interface CompanionCardProps {
   companion: Companion;
   privacyMode: boolean;
+  isFavorite?: boolean;
+  onToggleFavorite?: (id: string) => void;
   onSelect: (companion: Companion) => void;
 }
 
 export function CompanionCard({
   companion,
   privacyMode,
+  isFavorite = false,
+  onToggleFavorite,
   onSelect,
 }: CompanionCardProps) {
   const [photoIndex, setPhotoIndex] = useState(0);
@@ -145,6 +150,23 @@ export function CompanionCard({
             </span>
           )}
         </div>
+
+        {/* Top-right Save / Favorite Heart */}
+        {onToggleFavorite && (
+          <button
+            type="button"
+            aria-label={isFavorite ? "Remove from saved" : "Save profile"}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleFavorite(companion.id);
+            }}
+            className="absolute right-3 top-6 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md transition hover:scale-105"
+          >
+            <Heart
+              className={`h-4 w-4 ${isFavorite ? "fill-rose-500 text-rose-500" : "text-white"}`}
+            />
+          </button>
+        )}
 
         {/* Bottom gradient + Price Pill */}
         <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between bg-gradient-to-t from-black/70 via-black/25 to-transparent p-3.5 pt-10 text-white">

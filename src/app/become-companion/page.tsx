@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Camera, CheckCircle2, ShieldAlert, Sparkles } from "lucide-react";
 import { VibeMateLogo } from "@/components/VibeMateLogo";
+import { CITIES } from "@/data/companions";
 import { validateGovernmentId } from "@/lib/kycValidation";
 
 export default function BecomeCompanionPage() {
@@ -13,6 +14,7 @@ export default function BecomeCompanionPage() {
   const [area, setArea] = useState("");
   const [headline, setHeadline] = useState("");
   const [bio, setBio] = useState("");
+  const [introGreeting, setIntroGreeting] = useState("");
   const [hourlyRate, setHourlyRate] = useState("299");
   const [interests, setInterests] = useState("Coffee, Movies, City Walks");
   const [publicSpots, setPublicSpots] = useState("Third Wave Coffee, Central Mall");
@@ -175,6 +177,7 @@ export default function BecomeCompanionPage() {
           area,
           headline,
           bio,
+          introGreeting,
           hourlyRate: Number(hourlyRate),
           interests,
           publicSpots,
@@ -320,9 +323,11 @@ export default function BecomeCompanionPage() {
                       onChange={(e) => setCity(e.target.value)}
                       className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none"
                     >
-                      <option>Bengaluru</option>
-                      <option>Mumbai</option>
-                      <option>Delhi NCR</option>
+                      {CITIES.filter((c) => c !== "All Cities").map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
                     </select>
                   </div>
                   <div>
@@ -364,6 +369,20 @@ export default function BecomeCompanionPage() {
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Share your vibe, hobbies, and what kind of meetups you enjoy..."
+                    className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="comp-greeting" className="text-xs font-semibold text-[#0F172A]">
+                    Quick First-Meetup Greeting (Optional)
+                  </label>
+                  <input
+                    id="comp-greeting"
+                    maxLength={140}
+                    value={introGreeting}
+                    onChange={(e) => setIntroGreeting(e.target.value)}
+                    placeholder="e.g. Hey! Let's grab iced coffee & talk tech or movies!"
                     className="mt-1 w-full rounded-2xl border border-[#0F172A]/15 px-3.5 py-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5]"
                   />
                 </div>

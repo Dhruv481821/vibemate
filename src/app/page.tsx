@@ -102,6 +102,10 @@ export default function VibeMateApp() {
   const [bookings, setBookings] = useState<BookingItem[]>(INITIAL_BOOKINGS);
   const [chats, setChats] = useState<Record<string, ChatMessage[]>>(INITIAL_CHATS);
   const [blockedIds, setBlockedIds] = useState<string[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [onlySaved, setOnlySaved] = useState(false);
+  const [waitlistCities, setWaitlistCities] = useState<string[]>([]);
+  const [joinedGroups, setJoinedGroups] = useState<string[]>([]);
 
   useEffect(() => {
     if (activeTab !== "chat") return;
@@ -126,6 +130,14 @@ export default function VibeMateApp() {
         localStorage.getItem("vibemate_blocked_ids") || "[]"
       );
       if (Array.isArray(savedBlocked)) setBlockedIds(savedBlocked);
+      const savedFavs = JSON.parse(
+        localStorage.getItem("vibemate_favorite_ids") || "[]"
+      );
+      if (Array.isArray(savedFavs)) setFavoriteIds(savedFavs);
+      const savedGroups = JSON.parse(
+        localStorage.getItem("vibemate_joined_groups") || "[]"
+      );
+      if (Array.isArray(savedGroups)) setJoinedGroups(savedGroups);
     } catch {
       // ignore
     }
@@ -166,15 +178,16 @@ export default function VibeMateApp() {
       const cityMatch = selectedCity === "All Cities" || c.city === selectedCity;
       const availMatch = !onlyAvailable || c.availableNow;
       const budgetMatch = !underBudget || c.hourlyRate <= 1000;
+      const savedMatch = !onlySaved || favoriteIds.includes(c.id);
       const q = searchQuery.trim().toLowerCase();
       const queryMatch =
         !q ||
         c.name.toLowerCase().includes(q) ||
         c.area.toLowerCase().includes(q) ||
         c.city.toLowerCase().includes(q);
-      return cityMatch && availMatch && budgetMatch && queryMatch;
+      return cityMatch && availMatch && budgetMatch && savedMatch && queryMatch;
     });
-  }, [companionsList, blockedIds, selectedCity, onlyAvailable, underBudget, searchQuery]);
+  }, [companionsList, blockedIds, favoriteIds, onlySaved, selectedCity, onlyAvailable, underBudget, searchQuery]);
 
   const handleConfirmBooking = (newBooking: BookingItem) => {
     setBookings((prev) => [newBooking, ...prev]);
@@ -239,6 +252,48 @@ export default function VibeMateApp() {
     }).catch(() => {});
     setSelectedCompanion(null);
   };
+
+  const toggleFavorite = (id: string) => {
+    setFavoriteIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem("vibemate_favorite_ids", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const handleJoinWaitlist = (cityName: string) => {
+    if (waitlistCities.includes(cityName)) return;
+    setWaitlistCities((prev) => [...prev, cityName]);
+    fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        city: cityName,
+        suggestion: `City launch waitlist notification requested by ${currentUser?.name || "User"}`,
+      }),
+    }).catch(() => {});
+  };
+
+  const handleToggleGroup = (groupId: string) => {
+    setJoinedGroups((prev) => {
+      const next = prev.includes(groupId)
+        ? prev.filter((g) => g !== groupId)
+        : [...prev, groupId];
+      try {
+        localStorage.setItem("vibemate_joined_groups", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const activeBookingsCount = bookings.filter((b) => b.status !== "completed").length;
+  const activeChatsCount = Object.keys(chats).length;
 
   const handleCancelBooking = (bookingId: string) => {
     setBookings((prev) => prev.filter((b) => b.id !== bookingId));
@@ -357,6 +412,12 @@ export default function VibeMateApp() {
                   { id: "chat" as TabId, label: "Messages" },
                 ].map((nav) => {
                   const isActive = activeTab === nav.id;
+                  const badge =
+                    nav.id === "bookings"
+                      ? activeBookingsCount
+                      : nav.id === "chat"
+                      ? activeChatsCount
+                      : 0;
                   return (
                     <button
                       key={nav.id}
@@ -367,13 +428,18 @@ export default function VibeMateApp() {
                           setTimeout(() => searchInputRef.current?.focus(), 60);
                         }
                       }}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                         isActive
                           ? "bg-[#0F172A] text-white"
                           : "text-[#475569] hover:bg-white hover:text-[#0F172A]"
                       }`}
                     >
-                      {nav.label}
+                      <span>{nav.label}</span>
+                      {badge > 0 && (
+                        <span className="rounded-full bg-[#4F46E5] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                          {badge}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -605,6 +671,20 @@ export default function VibeMateApp() {
                   >
                     Under ₹1,000/hr
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      triggerFilterShimmer(() => setOnlySaved((v) => !v))
+                    }
+                    className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                      onlySaved
+                        ? "border-rose-500 bg-rose-500 text-white"
+                        : "border-[#0F172A]/12 bg-white text-[#475569]"
+                    }`}
+                  >
+                    Saved ({favoriteIds.length})
+                  </button>
                 </div>
 
                 {/* Companion Grid with Effect 12 Warm Skeleton Shimmer */}
@@ -622,6 +702,8 @@ export default function VibeMateApp() {
                         key={companion.id}
                         companion={companion}
                         privacyMode={privacyMode}
+                        isFavorite={favoriteIds.includes(companion.id)}
+                        onToggleFavorite={toggleFavorite}
                         onSelect={setSelectedCompanion}
                       />
                     ))}
@@ -629,13 +711,84 @@ export default function VibeMateApp() {
                 ) : (
                   <div className="rounded-3xl border border-[#0F172A]/10 bg-white p-8 text-center shadow-2xs">
                     <p className="text-sm font-bold text-[#0F172A]">
-                      No verified companions in this city yet
+                      {onlySaved
+                        ? "No saved companions yet"
+                        : `No verified companions in ${selectedCity} yet`}
                     </p>
                     <p className="mt-1 text-xs text-[#475569]">
-                      Only complete, KYC-verified profiles appear on Explore.
+                      {onlySaved
+                        ? "Tap the heart icon on any profile to save it here."
+                        : "Only complete, KYC-verified profiles appear on Explore."}
                     </p>
+                    {!onlySaved && selectedCity !== "All Cities" && (
+                      <button
+                        type="button"
+                        onClick={() => handleJoinWaitlist(selectedCity)}
+                        className={`mt-4 inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold transition ${
+                          waitlistCities.includes(selectedCity)
+                            ? "bg-[#E6F7F5] text-[#0D9488]"
+                            : "bg-[#4F46E5] text-white hover:bg-[#4338CA]"
+                        }`}
+                      >
+                        {waitlistCities.includes(selectedCity)
+                          ? `You’re on the ${selectedCity} launch list ✓`
+                          : `Notify Me When ${selectedCity} Launches`}
+                      </button>
+                    )}
                   </div>
                 )}
+
+                {/* Weekend Group Hangouts (Timeleft / Meetup style) */}
+                <section className="rounded-3xl border border-[#0F172A]/10 bg-white p-5 shadow-2xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#4F46E5]">
+                        Group Hangouts • Safe Public Tables
+                      </span>
+                      <h2 className="mt-1.5 text-sm font-bold text-[#0F172A]">
+                        Weekend Verified Group Meetups (4–6 Members)
+                      </h2>
+                    </div>
+                  </div>
+                  <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {[
+                      {
+                        id: "grp-coffee",
+                        title: "Saturday Iced Coffee & Conversations",
+                        meta: "Sat 5:00 PM • Public Cafe • 4–6 Verified Members",
+                      },
+                      {
+                        id: "grp-movie",
+                        title: "Sunday Cinema + Food Court Hangout",
+                        meta: "Sun 4:30 PM • Central Mall • 4–6 Verified Members",
+                      },
+                    ].map((grp) => {
+                      const joined = joinedGroups.includes(grp.id);
+                      return (
+                        <div
+                          key={grp.id}
+                          className="flex items-center justify-between gap-3 rounded-2xl border border-[#0F172A]/8 bg-[#F7F8FA] p-3.5"
+                        >
+                          <div>
+                            <p className="text-xs font-bold text-[#0F172A]">{grp.title}</p>
+                            <p className="mt-0.5 text-[11px] text-[#475569]">{grp.meta}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleGroup(grp.id)}
+                            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                              joined
+                                ? "bg-[#0D9488] text-white"
+                                : "bg-[#4F46E5] text-white hover:bg-[#4338CA]"
+                            }`}
+                          >
+                            {joined ? "RSVP’d ✓" : "Join Group"}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
               </div>
             )}
 
@@ -767,6 +920,10 @@ export default function VibeMateApp() {
                       <Icon className="relative z-10 h-5 w-5" />
                     )}
                     <span className="relative z-10">{item.label}</span>
+                    {((item.id === "bookings" && activeBookingsCount > 0) ||
+                      (item.id === "chat" && activeChatsCount > 0)) && (
+                      <span className="absolute right-2 top-1 z-10 h-2 w-2 rounded-full bg-[#4F46E5]" />
+                    )}
                   </button>
                 );
               })}
@@ -780,6 +937,8 @@ export default function VibeMateApp() {
             <ProfileDetailModal
               companion={selectedCompanion}
               privacyMode={privacyMode}
+              isFavorite={favoriteIds.includes(selectedCompanion.id)}
+              onToggleFavorite={toggleFavorite}
               onClose={() => setSelectedCompanion(null)}
               onBook={(comp) => setBookingTarget(comp)}
               onBlockReport={handleBlockOrReport}

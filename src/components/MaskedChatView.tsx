@@ -172,9 +172,28 @@ export function MaskedChatView({ chats, onSendMessage }: MaskedChatViewProps) {
         {/* Auto-Mask Notice */}
         {maskNotice && (
           <div className="bg-[#EEF2FF] px-4 py-1.5 text-center text-[11px] font-medium text-[#3730A3]">
-            Phone numbers & @handles were auto-masked to protect your privacy.
+            Phone numbers, @handles, UPI &amp; links were auto-masked to protect your privacy.
           </div>
         )}
+
+        {/* Icebreaker Prompts */}
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-[#0F172A]/6 bg-[#F7F8FA]/80 px-3 py-2">
+          {[
+            "Hey! Best coffee spot near you?",
+            "What movies or shows do you enjoy?",
+            "Are you free at our public venue?",
+            "Weekend city walk plan?",
+          ].map((prompt) => (
+            <button
+              key={prompt}
+              type="button"
+              onClick={() => setDraft(prompt)}
+              className="shrink-0 rounded-full border border-[#4F46E5]/20 bg-white px-2.5 py-1 text-[11px] font-medium text-[#4F46E5] transition hover:bg-[#EEF2FF]"
+            >
+              {prompt}
+            </button>
+          ))}
+        </div>
 
         {/* Composer */}
         <form

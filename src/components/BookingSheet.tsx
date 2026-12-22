@@ -25,7 +25,30 @@ interface BookingSheetProps {
 
 const DURATIONS = [2, 3, 4, 6];
 const TIME_SLOTS = ["1:00 PM", "4:00 PM", "6:30 PM", "8:00 PM"];
-const DATES = ["Today", "Tomorrow", "Sat, 21 Dec", "Sun, 22 Dec"];
+
+function getUpcomingDates(count = 7): string[] {
+  const out: string[] = [];
+  const now = new Date();
+  for (let i = 0; i < count; i++) {
+    if (i === 0) {
+      out.push("Today");
+    } else if (i === 1) {
+      out.push("Tomorrow");
+    } else {
+      const d = new Date(now.getTime() + i * 24 * 60 * 60 * 1000);
+      out.push(
+        d.toLocaleDateString("en-IN", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+        })
+      );
+    }
+  }
+  return out;
+}
+
+const DATES = getUpcomingDates(7);
 
 export function BookingSheet({
   companion,

@@ -3,25 +3,40 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Shield, Send, Lock } from "lucide-react";
-import { ChatMessage, COMPANIONS } from "@/data/companions";
+import { ChatMessage, Companion } from "@/data/companions";
 import { maskSensitiveText } from "@/lib/utils";
 
 interface MaskedChatViewProps {
+  companions: Companion[];
   chats: Record<string, ChatMessage[]>;
+  initialCompanionId?: string | null;
   onSendMessage: (companionId: string, msg: ChatMessage) => void;
 }
 
-export function MaskedChatView({ chats, onSendMessage }: MaskedChatViewProps) {
-  const activeCompanions = COMPANIONS.filter((c) => chats[c.id]);
+export function MaskedChatView({
+  companions,
+  chats,
+  initialCompanionId,
+  onSendMessage,
+}: MaskedChatViewProps) {
+  const activeCompanions = companions.filter(
+    (c) => Boolean(chats[c.id]) || c.id === initialCompanionId
+  );
   const [selectedId, setSelectedId] = useState(
-    activeCompanions[0]?.id ?? COMPANIONS[0]?.id ?? ""
+    initialCompanionId || activeCompanions[0]?.id || companions[0]?.id || ""
   );
   const [draft, setDraft] = useState("");
   const [maskNotice, setMaskNotice] = useState(false);
   const [syncedMessages, setSyncedMessages] = useState<ChatMessage[] | null>(null);
 
+  useEffect(() => {
+    if (initialCompanionId) {
+      setSelectedId(initialCompanionId);
+    }
+  }, [initialCompanionId]);
+
   const selectedCompanion =
-    COMPANIONS.find((c) => c.id === selectedId) ?? activeCompanions[0] ?? null;
+    companions.find((c) => c.id === selectedId) ?? activeCompanions[0] ?? null;
   const messages = syncedMessages ?? (selectedId ? chats[selectedId] ?? [] : []);
 
   useEffect(() => {

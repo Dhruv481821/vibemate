@@ -21,6 +21,7 @@ import {
   Dumbbell,
   Heart,
   Flag,
+  MessageCircle,
 } from "lucide-react";
 
 function getInterestIcon(label: string) {
@@ -64,6 +65,7 @@ interface ProfileDetailModalProps {
   onToggleFavorite?: (id: string) => void;
   onClose: () => void;
   onBook: (companion: Companion) => void;
+  onMessage?: (companion: Companion) => void;
   onBlockReport?: (companion: Companion) => void;
 }
 
@@ -74,6 +76,7 @@ export function ProfileDetailModal({
   onToggleFavorite,
   onClose,
   onBook,
+  onMessage,
   onBlockReport,
 }: ProfileDetailModalProps) {
   const [activePhoto, setActivePhoto] = useState(0);
@@ -316,14 +319,26 @@ export function ProfileDetailModal({
               <span className="text-xs font-normal text-[#475569]"> / hour</span>
             </p>
           </div>
-          <motion.button
-            whileTap={{ scale: 0.95 }}
-            onClick={() => onBook(companion)}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#4F46E5] px-5 py-3 text-sm font-semibold text-white shadow-md shadow-[#4F46E5]/25 transition hover:bg-[#4338CA]"
-          >
-            <CalendarHeart className="h-4 w-4" />
-            Book Slot
-          </motion.button>
+          <div className="flex items-center gap-2">
+            {onMessage && (
+              <motion.button
+                whileTap={{ scale: 0.95 }}
+                onClick={() => onMessage(companion)}
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-[#0F172A]/15 bg-white px-4 py-3 text-sm font-semibold text-[#0F172A] transition hover:border-[#4F46E5]/40"
+              >
+                <MessageCircle className="h-4 w-4 text-[#4F46E5]" />
+                Chat
+              </motion.button>
+            )}
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              onClick={() => onBook(companion)}
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#4F46E5] px-5 py-3 text-sm font-semibold text-white shadow-md shadow-[#4F46E5]/25 transition hover:bg-[#4338CA]"
+            >
+              <CalendarHeart className="h-4 w-4" />
+              Book Slot
+            </motion.button>
+          </div>
         </div>
       </motion.div>
     </motion.div>

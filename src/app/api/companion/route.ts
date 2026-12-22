@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ensureNeonTables } from "@/lib/db";
+import type { CategoryId, Companion } from "@/data/companions";
 import {
   checkRateLimit,
   getClientIp,
@@ -16,6 +17,76 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Authentication required" }, { status: 401 });
   }
   const store = getStore();
+  const sql = await ensureNeonTables();
+  if (sql) {
+    try {
+      const compRows = await sql`SELECT * FROM vm_companions ORDER BY created_at DESC`;
+      const existingCompIds = new Set(store.companions.map((c) => c.id));
+      for (const r of compRows) {
+        const id = String(r.id);
+        if (!existingCompIds.has(id)) {
+          const kycStatus = (r.kyc_status === "VERIFIED" || r.kyc_status === "REJECTED"
+            ? r.kyc_status
+            : "UNDER_REVIEW") as Companion["kycStatus"];
+          store.companions.push({
+            id,
+            name: String(r.name),
+            age: Number(r.age),
+            city: String(r.city),
+            area: String(r.area),
+            headline: String(r.headline),
+            bio: String(r.bio),
+            introGreeting: r.intro_greeting ? String(r.intro_greeting) : undefined,
+            hourlyRate: Number(r.hourly_rate),
+            rating: 5.0,
+            reviewCount: 0,
+            reliabilityScore: 100,
+            availableNow: true,
+            verifiedId: kycStatus === "VERIFIED",
+            selfieVerified: kycStatus === "VERIFIED",
+            kycStatus,
+            languages: String(r.languages).split(",").map((s) => s.trim()).filter(Boolean),
+            categories: ["coffee", "movies", "events"] as CategoryId[],
+            interests: String(r.interests).split(",").map((s) => s.trim()).filter(Boolean),
+            photos: [String(r.photo_url)],
+            publicSpots: String(r.public_spots).split(",").map((s) => s.trim()).filter(Boolean),
+            billRule: r.bill_rule === "Guest Covers Basic" ? "Guest Covers Basic" : "Split / Dutch",
+            reviews: [],
+          });
+        }
+      }
+      const bookRows = await sql`SELECT * FROM vm_bookings ORDER BY created_at DESC`;
+      const existingBookIds = new Set(store.bookings.map((b) => b.id));
+      for (const r of bookRows) {
+        const id = String(r.id);
+        if (!existingBookIds.has(id)) {
+          store.bookings.push({
+            id,
+            guestUserId: r.guest_user_id ? String(r.guest_user_id) : undefined,
+            companionId: String(r.companion_id),
+            companionName: String(r.companion_name),
+            companionPhoto:
+              store.companions.find((c) => c.id === String(r.companion_id))?.photos[0] ||
+              "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=75&fm=webp",
+            city: "Bengaluru",
+            spot: String(r.spot),
+            dateLabel: String(r.date_label),
+            timeSlot: String(r.time_slot),
+            hours: Number(r.hours),
+            totalAmount: Number(r.total_amount),
+            status: (r.status === "active" || r.status === "completed" ? r.status : "upcoming") as
+              | "upcoming"
+              | "active"
+              | "completed",
+            otpCode: String(r.otp_code),
+            checkedIn: Boolean(r.checked_in),
+          });
+        }
+      }
+    } catch {
+      // Non-blocking fallback
+    }
+  }
   const companionId = req.nextUrl.searchParams.get("companionId") || "";
   const companion =
     (companionId

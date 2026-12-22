@@ -109,6 +109,7 @@ export default function VibeMateApp() {
   const [onlySaved, setOnlySaved] = useState(false);
   const [waitlistCities, setWaitlistCities] = useState<string[]>([]);
   const [joinedGroups, setJoinedGroups] = useState<string[]>([]);
+  const [chatTargetId, setChatTargetId] = useState<string | null>(null);
 
   useEffect(() => {
     if (activeTab !== "chat") return;
@@ -303,6 +304,12 @@ export default function VibeMateApp() {
       }
       return next;
     });
+  };
+
+  const handleMessageCompanion = (companion: Companion) => {
+    setChatTargetId(companion.id);
+    setSelectedCompanion(null);
+    setActiveTab("chat");
   };
 
   const activeBookingsCount = bookings.filter((b) => b.status !== "completed").length;
@@ -626,38 +633,40 @@ export default function VibeMateApp() {
                   </div>
                 </div>
 
-                {/* Location & Availability Filters (What Matters Most: Where He Lives, Availability, Budget) */}
-                <div className="flex flex-wrap items-center gap-2 py-1">
-                  {CITIES.map((city) => {
-                    const active = selectedCity === city;
-                    return (
-                      <button
-                        key={city}
-                        type="button"
-                        onClick={() =>
-                          triggerFilterShimmer(() => setSelectedCity(city))
-                        }
-                        className={`relative shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
-                          active ? "text-white" : "text-[#475569] hover:text-[#0F172A]"
-                        }`}
-                      >
-                        {active && (
-                          <motion.span
-                            layoutId="cityPill"
-                            transition={{
-                              type: "spring",
-                              stiffness: 380,
-                              damping: 30,
-                            }}
-                            className="absolute inset-0 rounded-full bg-[#0F172A] dark:bg-[#4F46E5]"
-                          />
-                        )}
-                        <span className="relative z-10">{city}</span>
-                      </button>
-                    );
-                  })}
+                {/* Location & Availability Filters (Horizontal Scrollable Row for Clean UX) */}
+                <div className="space-y-2">
+                  <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto py-1">
+                    {CITIES.map((city) => {
+                      const active = selectedCity === city;
+                      return (
+                        <button
+                          key={city}
+                          type="button"
+                          onClick={() =>
+                            triggerFilterShimmer(() => setSelectedCity(city))
+                          }
+                          className={`relative shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
+                            active ? "text-white" : "text-[#475569] hover:text-[#0F172A]"
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="cityPill"
+                              transition={{
+                                type: "spring",
+                                stiffness: 380,
+                                damping: 30,
+                              }}
+                              className="absolute inset-0 rounded-full bg-[#0F172A] dark:bg-[#4F46E5]"
+                            />
+                          )}
+                          <span className="relative z-10">{city}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                  <div className="no-scrollbar flex w-full items-center gap-1.5 overflow-x-auto pt-1">
+                  <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto">
                     {OCCASIONS.map((occ) => {
                       const activeOcc = selectedOccasion === occ;
                       return (
@@ -679,12 +688,14 @@ export default function VibeMateApp() {
                     })}
                   </div>
 
+                  <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1">
+
                   <button
                     type="button"
                     onClick={() =>
                       triggerFilterShimmer(() => setOnlyAvailable((v) => !v))
                     }
-                    className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                    className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
                       onlyAvailable
                         ? "border-[#0D9488] bg-[#0D9488] text-white"
                         : "border-[#0F172A]/12 bg-white text-[#475569]"
@@ -698,7 +709,7 @@ export default function VibeMateApp() {
                     onClick={() =>
                       triggerFilterShimmer(() => setUnder500((v) => !v))
                     }
-                    className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                    className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
                       under500
                         ? "border-[#0D9488] bg-[#0D9488] text-white"
                         : "border-[#0F172A]/12 bg-white text-[#475569]"
@@ -712,7 +723,7 @@ export default function VibeMateApp() {
                     onClick={() =>
                       triggerFilterShimmer(() => setUnderBudget((v) => !v))
                     }
-                    className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                    className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
                       underBudget
                         ? "border-[#4F46E5] bg-[#4F46E5] text-white"
                         : "border-[#0F172A]/12 bg-white text-[#475569]"
@@ -726,7 +737,7 @@ export default function VibeMateApp() {
                     onClick={() =>
                       triggerFilterShimmer(() => setOnlySaved((v) => !v))
                     }
-                    className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                    className={`shrink-0 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
                       onlySaved
                         ? "border-rose-500 bg-rose-500 text-white"
                         : "border-[#0F172A]/12 bg-white text-[#475569]"
@@ -734,6 +745,7 @@ export default function VibeMateApp() {
                   >
                     Saved ({favoriteIds.length})
                   </button>
+                  </div>
                 </div>
 
                 {/* Companion Grid with Effect 12 Warm Skeleton Shimmer */}
@@ -852,7 +864,9 @@ export default function VibeMateApp() {
 
             {activeTab === "chat" && (
               <MaskedChatView
+                companions={companionsList}
                 chats={chats}
+                initialCompanionId={chatTargetId}
                 onSendMessage={handleSendMessage}
               />
             )}
@@ -990,6 +1004,7 @@ export default function VibeMateApp() {
               onToggleFavorite={toggleFavorite}
               onClose={() => setSelectedCompanion(null)}
               onBook={(comp) => setBookingTarget(comp)}
+              onMessage={handleMessageCompanion}
               onBlockReport={handleBlockOrReport}
             />
           )}

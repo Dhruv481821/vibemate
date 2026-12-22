@@ -12,7 +12,7 @@ import {
   Lock,
   Calendar,
 } from "lucide-react";
-import { BookingItem, Companion } from "@/data/companions";
+import { BookingItem, Companion, OCCASIONS } from "@/data/companions";
 import { RollingPrice } from "./RollingPrice";
 import { formatINR } from "@/lib/utils";
 
@@ -60,6 +60,7 @@ export function BookingSheet({
   const [selectedDate, setSelectedDate] = useState(DATES[0]);
   const [selectedTime, setSelectedTime] = useState(TIME_SLOTS[1]);
   const [selectedSpot, setSelectedSpot] = useState(companion.publicSpots[0]);
+  const [selectedOccasion, setSelectedOccasion] = useState<string>(OCCASIONS[1]);
   const [pledgeAccepted, setPledgeAccepted] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
 
@@ -99,7 +100,7 @@ export function BookingSheet({
       city: companion.city,
       spot: selectedSpot,
       dateLabel: selectedDate,
-      timeSlot: `${selectedTime} (${hours}h)`,
+      timeSlot: `${selectedTime} (${hours}h) • ${selectedOccasion}`,
       hours,
       totalAmount,
       status: "upcoming",
@@ -117,7 +118,7 @@ export function BookingSheet({
           hours,
           spot: selectedSpot,
           dateLabel: selectedDate,
-          timeSlot: `${selectedTime} (${hours}h)`,
+          timeSlot: `${selectedTime} (${hours}h) • ${selectedOccasion}`,
         }),
       });
       if (res.ok) {
@@ -250,6 +251,29 @@ export function BookingSheet({
             </div>
 
             <div className="no-scrollbar mt-4 max-h-[68vh] space-y-4 overflow-y-auto pr-0.5">
+              {/* Occasion / Purpose Selector (India Market Demand) */}
+              <div>
+                <label className="text-xs font-semibold text-[#0F172A]">
+                  Meetup Occasion
+                </label>
+                <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-1">
+                  {OCCASIONS.filter((o) => o !== "All Occasions").map((occ) => (
+                    <button
+                      key={occ}
+                      type="button"
+                      onClick={() => setSelectedOccasion(occ)}
+                      className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${
+                        selectedOccasion === occ
+                          ? "border-[#4F46E5] bg-[#4F46E5] text-white"
+                          : "border-[#0F172A]/10 bg-white text-[#0F172A]"
+                      }`}
+                    >
+                      {occ}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Duration Selector */}
               <div>
                 <label className="flex items-center gap-1.5 text-xs font-semibold text-[#0F172A]">

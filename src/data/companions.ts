@@ -15,10 +15,20 @@ export const CATEGORIES: CategoryOption[] = [
   { id: "all", label: "All Vibes" },
   { id: "coffee", label: "Coffee & Talk" },
   { id: "movies", label: "Movies" },
-  { id: "events", label: "Events & +1" },
+  { id: "events", label: "Weddings & +1" },
   { id: "gaming", label: "Gaming" },
-  { id: "tour", label: "City Walk" },
+  { id: "tour", label: "City Guide" },
 ];
+
+export const OCCASIONS = [
+  "All Occasions",
+  "Coffee & Talk",
+  "Wedding / Family +1",
+  "Concert / Stand-Up",
+  "Movie & Mall",
+  "New-in-Town Guide",
+  "Gym / City Walk",
+] as const;
 
 export const CITIES = [
   "All Cities",

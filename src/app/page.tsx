@@ -27,6 +27,7 @@ import {
   Companion,
   INITIAL_BOOKINGS,
   INITIAL_CHATS,
+  OCCASIONS,
 } from "@/data/companions";
 import { VibeMateLogo } from "@/components/VibeMateLogo";
 import { CompanionCard } from "@/components/CompanionCard";
@@ -52,8 +53,10 @@ const NAV_ITEMS: { id: TabId; label: string; icon: React.ComponentType<{ classNa
 export default function VibeMateApp() {
   const [activeTab, setActiveTab] = useState<TabId>("explore");
   const [selectedCity, setSelectedCity] = useState<string>("All Cities");
+  const [selectedOccasion, setSelectedOccasion] = useState<string>("All Occasions");
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [underBudget, setUnderBudget] = useState(false);
+  const [under500, setUnder500] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [privacyMode, setPrivacyMode] = useState(false);
   const [discreetNotifications, setDiscreetNotifications] = useState(true);
@@ -176,18 +179,28 @@ export default function VibeMateApp() {
         c.hourlyRate >= 199;
       if (!isCompleteVerified) return false;
       const cityMatch = selectedCity === "All Cities" || c.city === selectedCity;
+      const occasionMatch =
+        selectedOccasion === "All Occasions" ||
+        c.interests.some((i) =>
+          selectedOccasion.toLowerCase().includes(i.toLowerCase().split(" ")[0])
+        ) ||
+        c.headline.toLowerCase().includes(selectedOccasion.toLowerCase().split(" ")[0]);
       const availMatch = !onlyAvailable || c.availableNow;
-      const budgetMatch = !underBudget || c.hourlyRate <= 1000;
+      const budgetMatch =
+        (!underBudget || c.hourlyRate <= 1000) &&
+        (!under500 || c.hourlyRate <= 500);
       const savedMatch = !onlySaved || favoriteIds.includes(c.id);
       const q = searchQuery.trim().toLowerCase();
       const queryMatch =
         !q ||
         c.name.toLowerCase().includes(q) ||
         c.area.toLowerCase().includes(q) ||
-        c.city.toLowerCase().includes(q);
-      return cityMatch && availMatch && budgetMatch && savedMatch && queryMatch;
+        c.city.toLowerCase().includes(q) ||
+        c.languages.some((l) => l.toLowerCase().includes(q)) ||
+        c.interests.some((i) => i.toLowerCase().includes(q));
+      return cityMatch && occasionMatch && availMatch && budgetMatch && savedMatch && queryMatch;
     });
-  }, [companionsList, blockedIds, favoriteIds, onlySaved, selectedCity, onlyAvailable, underBudget, searchQuery]);
+  }, [companionsList, blockedIds, favoriteIds, onlySaved, selectedCity, selectedOccasion, onlyAvailable, underBudget, under500, searchQuery]);
 
   const handleConfirmBooking = (newBooking: BookingItem) => {
     setBookings((prev) => [newBooking, ...prev]);
@@ -644,6 +657,28 @@ export default function VibeMateApp() {
                     );
                   })}
 
+                  <div className="no-scrollbar flex w-full items-center gap-1.5 overflow-x-auto pt-1">
+                    {OCCASIONS.map((occ) => {
+                      const activeOcc = selectedOccasion === occ;
+                      return (
+                        <button
+                          key={occ}
+                          type="button"
+                          onClick={() =>
+                            triggerFilterShimmer(() => setSelectedOccasion(occ))
+                          }
+                          className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${
+                            activeOcc
+                              ? "border-[#4F46E5] bg-[#4F46E5] text-white"
+                              : "border-[#0F172A]/12 bg-white text-[#475569] hover:text-[#0F172A]"
+                          }`}
+                        >
+                          {occ}
+                        </button>
+                      );
+                    })}
+                  </div>
+
                   <button
                     type="button"
                     onClick={() =>
@@ -656,6 +691,20 @@ export default function VibeMateApp() {
                     }`}
                   >
                     Available Today
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      triggerFilterShimmer(() => setUnder500((v) => !v))
+                    }
+                    className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                      under500
+                        ? "border-[#0D9488] bg-[#0D9488] text-white"
+                        : "border-[#0F172A]/12 bg-white text-[#475569]"
+                    }`}
+                  >
+                    Budget ₹199–₹500
                   </button>
 
                   <button

@@ -12,13 +12,55 @@ import {
 } from "@/lib/security";
 import { getStore } from "@/lib/store";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const admin = await requireRole(["ADMIN"]);
   if (!admin) {
     return NextResponse.json({ error: "Admin access required" }, { status: 403 });
   }
   const store = getStore();
-  return NextResponse.json({ kycQueue: store.kycQueue });
+  const sql = await ensureNeonTables();
+  if (sql) {
+    try {
+      await sql`ALTER TABLE vm_kyc_queue ADD COLUMN IF NOT EXISTS companion_id TEXT`;
+      await sql`ALTER TABLE vm_kyc_queue ADD COLUMN IF NOT EXISTS id_doc_url TEXT`;
+      await sql`ALTER TABLE vm_kyc_queue ADD COLUMN IF NOT EXISTS selfie_url TEXT`;
+      const rows = await sql`SELECT * FROM vm_kyc_queue ORDER BY created_at DESC`;
+      const existingIds = new Set(store.kycQueue.map((k) => k.id));
+      for (const r of rows) {
+        const id = String(r.id);
+        if (!existingIds.has(id)) {
+          store.kycQueue.push({
+            id,
+            userId: String(r.user_id),
+            companionId: r.companion_id ? String(r.companion_id) : undefined,
+            userName: String(r.user_name),
+            phone: String(r.phone),
+            role: (r.role === "COMPANION" ? "COMPANION" : "GUEST") as "GUEST" | "COMPANION",
+            idType: (r.id_type === "PAN" || r.id_type === "DIGILOCKER"
+              ? r.id_type
+              : "AADHAAR") as "AADHAAR" | "PAN" | "DIGILOCKER",
+            idLastFour: String(r.id_last_four),
+            idDocUrl: r.id_doc_url ? String(r.id_doc_url) : undefined,
+            selfieUrl: r.selfie_url ? String(r.selfie_url) : undefined,
+            city: String(r.city),
+            status: (r.status === "VERIFIED" || r.status === "REJECTED"
+              ? r.status
+              : "UNDER_REVIEW") as "UNDER_REVIEW" | "VERIFIED" | "REJECTED",
+            submittedAt: "Synced",
+            reviewNote: r.review_note ? String(r.review_note) : undefined,
+          });
+        }
+      }
+    } catch {
+      // Non-blocking fallback
+    }
+  }
+  return NextResponse.json(
+    { kycQueue: store.kycQueue },
+    { headers: { "Cache-Control": "no-store, max-age=0" } }
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -87,9 +129,12 @@ export async function POST(req: NextRequest) {
   const sql = await ensureNeonTables();
   if (sql) {
     try {
+      await sql`ALTER TABLE vm_kyc_queue ADD COLUMN IF NOT EXISTS companion_id TEXT`;
+      await sql`ALTER TABLE vm_kyc_queue ADD COLUMN IF NOT EXISTS id_doc_url TEXT`;
+      await sql`ALTER TABLE vm_kyc_queue ADD COLUMN IF NOT EXISTS selfie_url TEXT`;
       await sql`
-        INSERT INTO vm_kyc_queue (id, user_id, user_name, phone, role, id_type, id_last_four, city, status)
-        VALUES (${record.id}, ${record.userId}, ${record.userName}, ${record.phone}, ${record.role}, ${record.idType}, ${record.idLastFour}, ${record.city}, ${record.status})
+        INSERT INTO vm_kyc_queue (id, user_id, companion_id, user_name, phone, role, id_type, id_last_four, id_doc_url, selfie_url, city, status)
+        VALUES (${record.id}, ${record.userId}, ${record.companionId ?? null}, ${record.userName}, ${record.phone}, ${record.role}, ${record.idType}, ${record.idLastFour}, ${record.idDocUrl ?? null}, ${record.selfieUrl ?? null}, ${record.city}, ${record.status})
       `;
     } catch {
       // Non-blocking fallback
@@ -137,6 +182,14 @@ export async function PATCH(req: NextRequest) {
         if (comp) {
           await sql`
             UPDATE vm_companions SET kyc_status = ${status} WHERE id = ${comp.id}
+          `;
+        } else if (item.companionId) {
+          await sql`
+            UPDATE vm_companions SET kyc_status = ${status} WHERE id = ${item.companionId}
+          `;
+        } else {
+          await sql`
+            UPDATE vm_companions SET kyc_status = ${status} WHERE LOWER(name) = LOWER(${item.userName})
           `;
         }
       } catch {

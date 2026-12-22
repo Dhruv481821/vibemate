@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Camera, CheckCircle2, ShieldAlert, Sparkles } from "lucide-react";
+import { ArrowLeft, Camera, ImagePlus, ShieldAlert, Sparkles, Upload } from "lucide-react";
 import { VibeMateLogo } from "@/components/VibeMateLogo";
 import { CITIES } from "@/data/companions";
 import { validateGovernmentId } from "@/lib/kycValidation";
@@ -28,6 +28,7 @@ export default function BecomeCompanionPage() {
   const [photoDataUrl, setPhotoDataUrl] = useState("");
   const [galleryPhotos, setGalleryPhotos] = useState<string[]>([]);
   const [cameraOpen, setCameraOpen] = useState(false);
+  const cameraOpenRef = useRef<HTMLInputElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [fileError, setFileError] = useState("");
@@ -124,7 +125,8 @@ export default function BecomeCompanionPage() {
         }
       }, 50);
     } catch {
-      setFileError("Camera permission denied or unavailable. Please upload a clear selfie photo instead.");
+      // Fallback: trigger native mobile front-camera capture input
+      cameraOpenRef.current?.click();
     }
   };
 
@@ -506,78 +508,103 @@ export default function BecomeCompanionPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="id-doc-upload" className="text-xs font-semibold text-[#0F172A]">
-                    Govt ID Photo
+                  <label className="text-xs font-semibold text-[#0F172A]">
+                    Govt ID Photo (For Verification Only)
+                  </label>
+                  <label
+                    htmlFor="id-doc-upload"
+                    className="mt-1.5 flex cursor-pointer items-center justify-between rounded-2xl border border-dashed border-[#0F172A]/20 bg-[#F7F8FA] px-4 py-3 text-xs transition hover:border-[#0D9488]"
+                  >
+                    <span className="flex items-center gap-2.5 font-medium text-[#0F172A]">
+                      <Upload className="h-4 w-4 text-[#0D9488]" />
+                      {idDocFileName ? `Selected: ${idDocFileName}` : "Tap to upload Aadhaar / PAN front photo"}
+                    </span>
+                    <span className="rounded-xl bg-[#0D9488] px-3 py-1.5 text-[11px] font-semibold text-white">
+                      {idDocDataUrl ? "Change" : "Upload"}
+                    </span>
                   </label>
                   <input
                     id="id-doc-upload"
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={handleIdDocChange}
-                    className="mt-1 block w-full rounded-2xl border border-[#0F172A]/15 bg-[#F7F8FA] px-3 py-2 text-xs text-[#0F172A] file:mr-3 file:rounded-xl file:border-0 file:bg-[#0D9488] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                    className="hidden"
                   />
-                  {idDocFileName && (
-                    <p className="mt-1 text-[11px] font-medium text-[#0D9488]">
-                      Govt ID attached: {idDocFileName}
-                    </p>
-                  )}
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between">
-                    <label htmlFor="selfie-upload" className="text-xs font-semibold text-[#0F172A]">
-                      Live Selfie
-                    </label>
-                    <button
-                      type="button"
-                      onClick={startLiveSelfieCamera}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#EEF2FF] px-3 py-1 text-[11px] font-semibold text-[#4F46E5]"
-                    >
-                      <Camera className="h-3.5 w-3.5" />
-                      Take Live Selfie
-                    </button>
-                  </div>
-                  {cameraOpen && (
-                    <div className="mt-2 overflow-hidden rounded-2xl border border-[#4F46E5]/30 bg-black p-2 text-center">
+                  <label className="text-xs font-semibold text-[#0F172A]">
+                    Live Selfie (Opens Camera)
+                  </label>
+                  <input
+                    ref={cameraOpenRef}
+                    id="selfie-upload"
+                    type="file"
+                    accept="image/*"
+                    capture="user"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+
+                  {cameraOpen ? (
+                    <div className="mt-2 overflow-hidden rounded-2xl border border-[#4F46E5]/30 bg-black p-3 text-center">
                       <video
                         ref={videoRef}
                         autoPlay
                         playsInline
                         muted
-                        className="mx-auto max-h-56 rounded-xl"
+                        className="mx-auto max-h-60 rounded-xl"
                       />
-                      <p className="mt-1.5 text-[11px] font-medium text-amber-300">
-                        Liveness Check: Look straight at the camera, blink once, and tap Capture
+                      <p className="mt-2 text-[11px] font-medium text-amber-300">
+                        Look straight at the camera, blink once, and tap Capture
                       </p>
                       <button
                         type="button"
                         onClick={captureLiveSelfie}
-                        className="mt-2 rounded-xl bg-[#0D9488] px-4 py-1.5 text-xs font-semibold text-white"
+                        className="mt-2.5 rounded-xl bg-[#0D9488] px-5 py-2 text-xs font-semibold text-white"
                       >
                         Capture Live Selfie
                       </button>
                     </div>
+                  ) : photoDataUrl ? (
+                    <div className="mt-2 flex items-center justify-between rounded-2xl border border-[#0D9488]/30 bg-[#E6F7F5]/60 p-3">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={photoDataUrl}
+                          alt="Live selfie preview"
+                          className="h-12 w-12 rounded-full object-cover ring-2 ring-[#0D9488]"
+                        />
+                        <div>
+                          <p className="text-xs font-bold text-[#0F172A]">Live Selfie Captured</p>
+                          <p className="text-[11px] text-[#0D9488]">Ready for verification</p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={startLiveSelfieCamera}
+                        className="rounded-xl border border-[#0F172A]/15 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A]"
+                      >
+                        Retake
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={startLiveSelfieCamera}
+                      className="mt-1.5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#4F46E5] py-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#4338CA]"
+                    >
+                      <Camera className="h-4 w-4" />
+                      Open Camera &amp; Take Live Selfie
+                    </button>
                   )}
-                  <input
-                    id="selfie-upload"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleFileChange}
-                    className="mt-1 block w-full rounded-2xl border border-[#0F172A]/15 bg-[#F7F8FA] px-3 py-2 text-xs text-[#0F172A] file:mr-3 file:rounded-xl file:border-0 file:bg-[#4F46E5] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
-                  />
                   {fileError && (
                     <p className="mt-1 text-[11px] font-medium text-red-600">{fileError}</p>
-                  )}
-                  {selfieFileName && !fileError && (
-                    <p className="mt-1 text-[11px] font-medium text-[#0D9488]">
-                      Verified selfie ready: {selfieFileName}
-                    </p>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="gallery-upload" className="text-xs font-semibold text-[#0F172A]">
-                    Profile Gallery Photos (Up to 4 Photos • {galleryPhotos.length}/4 added)
+                  <label className="text-xs font-semibold text-[#0F172A]">
+                    Your Profile Photos (Tap any box to add)
                   </label>
                   <input
                     id="gallery-upload"
@@ -586,31 +613,49 @@ export default function BecomeCompanionPage() {
                     accept="image/jpeg,image/png,image/webp"
                     disabled={galleryPhotos.length >= 4}
                     onChange={handleGalleryPhotosChange}
-                    className="mt-1 block w-full rounded-2xl border border-[#0F172A]/15 bg-[#F7F8FA] px-3 py-2 text-xs text-[#0F172A] file:mr-3 file:rounded-xl file:border-0 file:bg-[#4F46E5] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white disabled:opacity-50"
+                    className="hidden"
                   />
-                  {galleryPhotos.length > 0 && (
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      {galleryPhotos.map((src, idx) => (
-                        <div key={idx} className="relative h-16 w-16 overflow-hidden rounded-xl border border-[#0F172A]/15">
-                          <img
-                            src={src}
-                            alt={`Profile photo ${idx + 1}`}
-                            className="h-full w-full object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setGalleryPhotos((prev) => prev.filter((_, i) => i !== idx))
-                            }
-                            aria-label={`Remove photo ${idx + 1}`}
-                            className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-[10px] font-bold text-white"
+                  <div className="mt-2 grid grid-cols-4 gap-2.5">
+                    {[0, 1, 2, 3].map((slotIdx) => {
+                      const src = galleryPhotos[slotIdx];
+                      if (src) {
+                        return (
+                          <div
+                            key={slotIdx}
+                            className="relative aspect-square overflow-hidden rounded-2xl border border-[#0F172A]/15"
                           >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                            <img
+                              src={src}
+                              alt={`Profile photo ${slotIdx + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setGalleryPhotos((prev) => prev.filter((_, i) => i !== slotIdx))
+                              }
+                              aria-label={`Remove photo ${slotIdx + 1}`}
+                              className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/75 text-[11px] font-bold text-white"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        );
+                      }
+                      return (
+                        <label
+                          key={slotIdx}
+                          htmlFor="gallery-upload"
+                          className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-[#0F172A]/20 bg-[#F7F8FA] text-center transition hover:border-[#4F46E5]"
+                        >
+                          <ImagePlus className="h-4 w-4 text-[#4F46E5]" />
+                          <span className="text-[10px] font-semibold text-[#475569]">
+                            {slotIdx === 0 ? "Main Photo" : "Add Photo"}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <label className="flex cursor-pointer items-start gap-2 rounded-2xl bg-[#E6F7F5] p-3 text-xs text-[#0F172A]">

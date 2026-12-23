@@ -53,6 +53,31 @@ export async function GET() {
           });
         }
       }
+
+      // Also surface any pending companions from vm_companions that don't have a KYC queue item yet
+      const compRows = await sql`SELECT id, name, city, photo_url, kyc_status FROM vm_companions WHERE kyc_status = 'UNDER_REVIEW' ORDER BY created_at DESC`;
+      for (const c of compRows) {
+        const cid = String(c.id);
+        const alreadyInQueue = store.kycQueue.some(
+          (k) => k.companionId === cid || k.id === `COMP-${cid}` || k.userName.toLowerCase() === String(c.name).toLowerCase()
+        );
+        if (!alreadyInQueue) {
+          store.kycQueue.unshift({
+            id: `COMP-${cid}`,
+            userId: cid,
+            companionId: cid,
+            userName: String(c.name),
+            phone: "Registered User",
+            role: "COMPANION",
+            idType: "AADHAAR",
+            idLastFour: "••••",
+            selfieUrl: String(c.photo_url),
+            city: String(c.city),
+            status: "UNDER_REVIEW",
+            submittedAt: "Pending Review",
+          });
+        }
+      }
     } catch {
       // Non-blocking fallback
     }
@@ -152,7 +177,31 @@ export async function PATCH(req: NextRequest) {
   const store = getStore();
   const { id, status, reviewNote } = body;
 
-  const item = store.kycQueue.find((k) => k.id === id);
+  let item = store.kycQueue.find((k) => k.id === id);
+  const sql = await ensureNeonTables();
+
+  if (!item && typeof id === "string" && id.startsWith("COMP-") && sql) {
+    const cid = id.slice(5);
+    const rows = await sql`SELECT id, name, city, photo_url FROM vm_companions WHERE id = ${cid} LIMIT 1`;
+    if (rows.length > 0) {
+      item = {
+        id,
+        userId: cid,
+        companionId: cid,
+        userName: String(rows[0].name),
+        phone: "Registered User",
+        role: "COMPANION",
+        idType: "AADHAAR",
+        idLastFour: "••••",
+        selfieUrl: String(rows[0].photo_url),
+        city: String(rows[0].city),
+        status: "UNDER_REVIEW",
+        submittedAt: "Pending Review",
+      };
+      store.kycQueue.unshift(item);
+    }
+  }
+
   if (!item) {
     return NextResponse.json({ error: "KYC record not found" }, { status: 404 });
   }
@@ -173,7 +222,6 @@ export async function PATCH(req: NextRequest) {
       comp.kycStatus = status;
     }
 
-    const sql = await ensureNeonTables();
     if (sql) {
       try {
         await sql`

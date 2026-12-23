@@ -33,18 +33,18 @@ export default function AdminDashboardPage() {
   const [boostedCompanions, setBoostedCompanions] = useState(25);
 
   const loadAll = async () => {
-    const authRes = await fetch("/api/auth").then((r) => r.json());
+    const authRes = await fetch("/api/auth", { cache: "no-store" }).then((r) => r.json());
     if (authRes?.session?.role !== "ADMIN") {
       setIsAdmin(false);
       return;
     }
     setIsAdmin(true);
     const [k, s, b, u, h] = await Promise.all([
-      fetch("/api/kyc").then((r) => r.json()),
-      fetch("/api/sos").then((r) => r.json()),
-      fetch("/api/bookings").then((r) => r.json()),
-      fetch("/api/admin/moderation").then((r) => r.json()),
-      fetch("/api/health").then((r) => r.json()),
+      fetch("/api/kyc", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/sos", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/bookings", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/admin/moderation", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/health", { cache: "no-store" }).then((r) => r.json()),
     ]);
     setKycQueue(k.kycQueue ?? []);
     setSosAlerts(s.sosAlerts ?? []);
